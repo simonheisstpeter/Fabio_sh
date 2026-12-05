@@ -10,6 +10,7 @@ const { label }: Props = Astro.props;
     id="scroll-top-btn"
     aria-label={label}
     class="fixed bottom-6 right-6 z-50 flex h-10 w-10 items-center justify-center btn-ink opacity-0 pointer-events-none transition-opacity duration-300"
+    style="visibility: hidden"
 >
     <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -25,19 +26,32 @@ const { label }: Props = Astro.props;
 </a>
 
 <script>
-    const btn = document.getElementById("scroll-top-btn");
-    if (btn) {
+    // While hidden the button is also `visibility: hidden`, so keyboard and
+    // screen reader users never land on an invisible control. Bound on every
+    // astro:page-load: the ClientRouter swaps <body>, which replaces the
+    // button, and a module script only runs once.
+    function initScrollTop() {
+        const btn = document.getElementById("scroll-top-btn");
+        if (!btn || btn.dataset.init) return;
+        btn.dataset.init = "1";
         const toggle = () => {
             const visible = window.scrollY > 300;
             btn.style.opacity = visible ? "1" : "0";
             btn.style.pointerEvents = visible ? "auto" : "none";
+            btn.style.visibility = visible ? "visible" : "hidden";
         };
-        window.addEventListener("scroll", toggle, { passive: true });
+        const controller = new AbortController();
+        window.addEventListener("scroll", toggle, { passive: true, signal: controller.signal });
+        document.addEventListener("astro:before-swap", () => controller.abort(), { once: true });
         toggle();
 
         btn.addEventListener("click", (e) => {
             e.preventDefault();
-            window.scrollTo({ top: 0, behavior: "smooth" });
+            const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+            // move focus back to the top of the page for keyboard users
+            document.getElementById("main-content")?.focus({ preventScroll: true });
         });
     }
+    document.addEventListener("astro:page-load", initScrollTop);
 </script>

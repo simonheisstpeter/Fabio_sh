@@ -58,6 +58,16 @@ export default {
 
   projectsTeaser: "Mission overview: active trajectories.",
 
+  // v9 index (Nachtausgabe)
+  homeLeadLabel: "mission brief",
+  homeLead: "Fast, accessible, open –",
+  homeLeadAccent: "and on my own ground station.",
+  homeArchive: "mission archive",
+  homeTotal: "total missions",
+  homeLetters: "comms",
+  homeLatestPost: "last telemetry",
+  homeActive: "in flight",
+
   searchPlaceholder: "Search mission manifest...",
   filterAll: "All",
   filterMore: "extended filter set",

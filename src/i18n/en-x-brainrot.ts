@@ -58,6 +58,16 @@ export default {
 
   projectsTeaser: "No cap, peep my current mogging.",
 
+  // v9 index (Nachtausgabe)
+  homeLeadLabel: "no cap",
+  homeLead: "fast, accessible, open fr –",
+  homeLeadAccent: "and on my own server, sheesh.",
+  homeArchive: "the archive",
+  homeTotal: "the whole lore",
+  homeLetters: "hmu",
+  homeLatestPost: "latest drop",
+  homeActive: "cooking",
+
   searchPlaceholder: "Search the grindset...",
   filterAll: "All",
   filterMore: "MORE FILTERS!!!",

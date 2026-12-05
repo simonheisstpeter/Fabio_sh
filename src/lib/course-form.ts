@@ -1,4 +1,5 @@
 import type { CourseStatus } from "./db";
+import { safeHttpUrl } from "./safe-url";
 
 export type CourseInput = {
   title: string;
@@ -26,6 +27,10 @@ export function courseFromForm(form: FormData): { input: CourseInput } | { error
   const title = str(form, "title");
   if (!title) return { error: "title is required" };
 
+  // validated, but stored as typed (trimmed)
+  const url = str(form, "url");
+  if (url && !safeHttpUrl(url)) return { error: "url must be an http(s) address" };
+
   const status = str(form, "status") || "not_started";
   if (!(STATUSES as readonly string[]).includes(status)) return { error: "invalid status" };
 
@@ -39,7 +44,7 @@ export function courseFromForm(form: FormData): { input: CourseInput } | { error
         .split("\n")
         .map((t) => t.trim())
         .filter(Boolean),
-      url: str(form, "url"),
+      url,
       startDate: str(form, "start_date"),
       endDate: str(form, "end_date"),
       notes: str(form, "notes"),

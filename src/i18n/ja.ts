@@ -57,6 +57,16 @@ export default {
 
   projectsTeaser: "現在のプロジェクトをご覧ください。",
 
+  // v9 index (Nachtausgabe)
+  homeLeadLabel: "社説",
+  homeLead: "速く、アクセシブルで、オープン –",
+  homeLeadAccent: "そして自分のサーバーで。",
+  homeArchive: "アーカイブ",
+  homeTotal: "全作品",
+  homeLetters: "お便り",
+  homeLatestPost: "最新の投稿",
+  homeActive: "進行中",
+
   searchPlaceholder: "プロジェクトを検索...",
   filterAll: "すべて",
   filterMore: "フィルターをもっと表示",

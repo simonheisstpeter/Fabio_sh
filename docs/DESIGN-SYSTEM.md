@@ -1,4 +1,94 @@
-# fabio.sh — Design System (v8, emerald mosaic, dark + light)
+# fabio.sh — Design System (v9, "Mono Index" night edition)
+
+v9 replaces the earlier glass experiment ("Prism Tile", `site-glass.css`) on all
+public pages. It came out of a design exploration (terminal, editorial,
+mosaic, bento) and keeps the parts that worked best: the night edition
+("Nachtausgabe") composition, a single monospace typeface and the mosaic
+sphere as the one brand mark. The v8 base in `globals.css` (tokens,
+utilities, admin) is untouched; v9 is a scoped layer.
+
+## How it is wired
+
+- `src/layouts/default.astro` sets `html[data-design="mono"]` and imports
+  `src/styles/globals.css` then `src/styles/site-mono.css`. Every v9 rule
+  is scoped to that attribute, so the admin layout keeps v8.
+- `data-theme` still flips light/dark: light = **Papier Mono**, dark =
+  **Nachtausgabe**. All v8 utilities keep working because v9 only
+  reassigns the tokens they read.
+- Brand mark: `src/lib/mosaic.ts` (deterministic seeded sphere of square
+  tiles on the emerald ramp) rendered by `src/components/MosaicSphere.astro`.
+  The favicon (`public/favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`)
+  is the same sphere at `size=17, seed=9`; the hero sun is `size=45, seed=5`.
+
+## Components (all .astro, no framework, vanilla JS only where needed)
+
+- `Brand.astro`: logo link, visible "fabio.sh" is part of the accessible name.
+- `MosaicSphere.astro`: `preset="mark"` (logo, favicon) or `preset="sun"` (hero).
+- `ThemeToggle.astro`, `LangSelect.astro`: shared by desktop and mobile nav.
+- `ScrollToTop.astro`: lives in the footer landmark, `visibility: hidden`
+  while hidden, re-bound on every `astro:page-load`.
+- `npm run favicon` regenerates the favicon set from `SPHERE_PRESETS.mark`.
+- Every href/src that comes from the DB or the feed goes through
+  `src/lib/safe-url.ts` (http(s) or same-origin paths only).
+
+## Principles
+
+1. **One typeface.** IBM Plex Mono 200/300/400/500 (+300 italic), self-hosted
+   in `public/fonts/plex-mono` (SIL OFL 1.1). Hierarchy comes from scale and
+   weight: 200 for big lowercase titles and numbers, 300 for headlines and
+   project names, 400 for text, 500 for the brand. No uppercase headlines.
+2. **Hairlines, not boxes.** 1px rules (`--rule`) frame cells; a 3px ink rule
+   closes page titles. No shadows, no blur, no radius, no pixel corners.
+3. **Scale jumps.** From 13px labels to a cropped 30vw "fabio". Labels are
+   lowercase mono, never letter-spaced capitals.
+4. **Air everywhere except the hero.** The hero is tight by design (its own
+   frame crops the word); cells and sections carry the padding
+   (`--space-cell`, `--space-section`).
+5. **Emerald is an accent.** Status dots, the caret, links on hover, focus
+   outlines and exactly one solid accent cell per page. The mosaic ramp
+   (#a7f3d0 → #064e3b) only appears inside the sphere.
+
+## Tokens
+
+```
+light (Papier Mono)            dark (Nachtausgabe)
+--paper:  #f2efe8              --paper:  #0b0d0c
+--ink:    #141414              --ink:    #e4ece8
+--accent: #047857              --accent: #34d399
+--muted2: #5a5650              --muted2: #93a39b
+--rule:   #141414 / soft #d2ccbf   --rule: #2a302d / soft #1a1f1d
+--surface:#e9e5dc              --surface:#121614   (hover fill)
+```
+
+## Index ("Nachtausgabe")
+
+`src/pages/index.astro`, classes `.ed-*` in `site-mono.css`:
+
+- `.ed-hero`: lowercase `fabio_` (Plex 200, 30vw, cropped by the frame), the
+  sphere rising behind it like a sun, blinking accent underscore.
+- `.ed-meta`: online · coordinates · Vienna clock.
+- `.ed-row` / `.ed-cell` (`w1`, `w2`): hairline cells. Row 1: lead text,
+  featured current project (grayscale screenshot, color on hover), one solid
+  `.ed-accent` cell. Row 2: archive list, Tidal + latest Bluesky post
+  (`.ed-stack`), total project count.
+- `.ed-letters`: big mailto address, then the existing contact form, open on
+  the page (no frame, no tile column).
+
+Strings live in every locale under `home*` keys.
+
+## Subpages
+
+They keep their markup; the layer restyles the shared components:
+`.page-title` becomes a lowercase Plex 200 masthead over a 3px rule,
+`.section-head`/`.list-head` become lowercase labels over a hairline,
+`.card` is an open hairline cell, chips/filters are lowercase with an ink
+block for the active state, `.divider-tiles` is a hairline with section
+air, `.mosaic-head`, `.mini-mosaic`, the marquee and the page frame are
+hidden. The footer is one hairline row (`footer.site-foot`).
+
+---
+
+# Archive: v8 (emerald mosaic, dark + light)
 
 v8 turns the v7 warm poster into an "emerald mosaic" system inspired by
 mistral.ai's stacked color blocks: an ivory canvas, a mint secondary

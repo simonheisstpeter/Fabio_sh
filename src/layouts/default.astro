@@ -4,12 +4,12 @@ import { getRelativeLocaleUrl } from "astro:i18n";
 import { getTranslations, LOCALES, LOCALE_LABELS } from "../i18n/index";
 import BetaRibbon from "../components/BetaRibbon.astro";
 import Footer from "../components/Footer.astro";
-import Loader from "../components/Loader.astro";
 import SkipLink from "../components/SkipLink.astro";
-import ScrollToTop from "../components/ScrollToTop.astro";
-import GlassWorld from "../components/GlassWorld.astro";
+import Brand from "../components/Brand.astro";
+import ThemeToggle from "../components/ThemeToggle.astro";
+import LangSelect, { type LangOption } from "../components/LangSelect.astro";
 import "../styles/globals.css";
-import "../styles/site-glass.css";
+import "../styles/site-mono.css";
 
 interface Props {
     title?: string;
@@ -36,6 +36,12 @@ function getPathForLocale(targetLocale: string) {
         (currentPath === "/" ? "/" : currentPath.replace(localePrefixRe, "/"))
     );
 }
+
+const langOptions: LangOption[] = LOCALES.map((l) => ({
+    value: getPathForLocale(l),
+    label: LOCALE_LABELS[l],
+    selected: l === locale,
+}));
 
 const isHome =
     currentPath === "/" ||
@@ -67,52 +73,26 @@ const NavLinks = [
         text: t.menuContact,
     },
 ];
+import { THEME_INIT } from "../lib/inline-scripts";
 ---
 
 <!doctype html>
-<html lang={locale} class="scroll-smooth" data-design="site">
+<html lang={locale} class="scroll-smooth" data-design="mono">
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="color-scheme" content="light dark" />
-        <!-- Set data-theme before first paint to avoid a theme flash (CSP allows inline scripts) -->
-        <script is:inline>
-            (function () {
-                try {
-                    var t = localStorage.getItem("theme");
-                    if (t !== "dark" && t !== "light") {
-                        t = window.matchMedia("(prefers-color-scheme: dark)")
-                            .matches
-                            ? "dark"
-                            : "light";
-                    }
-                    document.documentElement.dataset.theme = t;
-                } catch (e) {
-                    document.documentElement.dataset.theme = "light";
-                }
-                // ClientRouter replaces <html> attributes with the incoming page's,
-                // which the server renders without data-theme, and this script does
-                // not run again. Carry the current theme over before every swap.
-                if (!window.__themeSwap) {
-                    window.__themeSwap = true;
-                    document.addEventListener("astro:before-swap", function (e) {
-                        var cur = document.documentElement.dataset.theme;
-                        if (cur) e.newDocument.documentElement.dataset.theme = cur;
-                    });
-                }
-            })();
-        </script>
+        <!-- Set data-theme before first paint to avoid a theme flash; allowed by its CSP hash (src/lib/inline-scripts.ts) -->
+        <script is:inline set:html={THEME_INIT}></script>
         <title>{title}</title>
         <meta name="description" content={description} />
         <link rel="canonical" href={canonicalUrl} />
 
         <!-- Favicons -->
-        <link rel="icon" href="/carp-streamer.ico" />
-         <!--  <link
-            rel="apple-touch-icon"
-            href="/apple-touch-icon.png"
-            sizes="180x180"
-        /> -->
+        <!-- v9: the mosaic sphere (same tiles as src/lib/mosaic.ts, n=17 seed=9) -->
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
 
         <!-- Open Graph -->
         <meta property="og:type" content="website" />
@@ -128,18 +108,18 @@ const NavLinks = [
         <meta name="twitter:description" content={description} />
         <meta name="twitter:image" content={`${siteUrl}${ogImage}`} />
 
-        <!-- Font preloads: only the two shipped faces (Black for the hero,
-             Book for everything else) -->
+        <!-- Font preloads: the two Plex Mono weights every page paints first
+             (200 for the big lowercase titles, 400 for text) -->
         <link
             rel="preload"
-            href="/fonts/AndesNeue-Black.woff2"
+            href="/fonts/plex-mono/ibm-plex-mono-latin-200-normal.woff2"
             as="font"
             type="font/woff2"
             crossorigin="anonymous"
         />
         <link
             rel="preload"
-            href="/fonts/AndesNeue-Book.woff2"
+            href="/fonts/plex-mono/ibm-plex-mono-latin-400-normal.woff2"
             as="font"
             type="font/woff2"
             crossorigin="anonymous"
@@ -172,9 +152,6 @@ const NavLinks = [
         class="cursor-fabiosh min-h-screen bg-canvas text-fg font-andesNeueLight relative"
     >
         <SkipLink />
-        <!-- v9 world: fixed glowing tile grid behind every public page;
-             persisted across view transitions so it never re-renders -->
-        <div transition:persist="site-world"><GlassWorld variant="c" /></div>
         <!-- Reading progress: thin accent line at the very top -->
         <div class="scroll-progress" aria-hidden="true"></div>
         <a href="#" id="top" class="sr-only" tabindex="-1" aria-hidden="true"
@@ -187,6 +164,7 @@ const NavLinks = [
             class="site-mnav fixed top-0 z-50 w-full md:hidden"
             aria-label={t.menuHome}
         >
+            <Brand locale={locale} homeLabel={t.menuHome} current={isHome} />
             <details id="mobile-menu" class="group">
                 <summary
                     class="flex items-center justify-end px-6 py-4 list-none cursor-pointer select-none"
@@ -241,38 +219,9 @@ const NavLinks = [
                                 }
                             </ul>
 
-                            <select
-                                id="lang-select-mobile"
-                                aria-label={t.languageSelect}
-                                class="select-pixel mt-4 text-lg"
-                            >
-                                {
-                                    LOCALES.map((l) => (
-                                        <option
-                                            value={getPathForLocale(l)}
-                                            selected={l === locale}
-                                        >
-                                            {LOCALE_LABELS[l]}
-                                        </option>
-                                    ))
-                                }
-                            </select>
+                            <LangSelect id="lang-select-mobile" label={t.languageSelect} options={langOptions} class="mt-4 text-lg" />
 
-                            <button
-                                type="button"
-                                data-theme-toggle
-                                class="theme-toggle btn-ink mt-6 flex h-10 w-10 items-center justify-center"
-                                aria-label={t.themeToggle}
-                                aria-pressed="false"
-                            >
-                                <svg class="icon-moon h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                                    <path d="M20 13A8 8 0 1 1 11 4a6.5 6.5 0 0 0 9 9z" stroke-linejoin="round"/>
-                                </svg>
-                                <svg class="icon-sun h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                                    <circle cx="12" cy="12" r="4"/>
-                                    <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5 5l1.4 1.4M17.6 17.6L19 19M19 5l-1.4 1.4M6.4 17.6L5 19" stroke-linecap="round"/>
-                                </svg>
-                            </button>
+                            <ThemeToggle label={t.themeToggle} class="mt-6" />
                         </div>
                     </nav>
                 </div>
@@ -289,15 +238,7 @@ const NavLinks = [
                     class="flex items-center justify-between px-10 py-6"
                     aria-label="Main navigation"
                 >
-                    <a
-                        href={getRelativeLocaleUrl(locale, "/")}
-                        aria-current={isHome ? "page" : undefined}
-                        aria-label={t.menuHome}
-                        class="no-underline flex items-center gap-3"
-                    >
-                        <span class="mini-mosaic" aria-hidden="true"></span>
-                        <Loader />
-                    </a>
+                    <Brand locale={locale} homeLabel={t.menuHome} current={isHome} />
 
                     <ul class="list-none flex items-center gap-8 font-mono text-xs uppercase tracking-[0.18em] text-muted2"
                     >
@@ -319,39 +260,10 @@ const NavLinks = [
                             ))
                         }
                         <li>
-                            <select
-                                id="lang-select"
-                                aria-label={t.languageSelect}
-                                class="select-pixel hover:text-ink"
-                            >
-                                {
-                                    LOCALES.map((l) => (
-                                        <option
-                                            value={getPathForLocale(l)}
-                                            selected={l === locale}
-                                        >
-                                            {LOCALE_LABELS[l]}
-                                        </option>
-                                    ))
-                                }
-                            </select>
+                            <LangSelect id="lang-select" label={t.languageSelect} options={langOptions} class="hover:text-ink" />
                         </li>
                         <li>
-                            <button
-                                type="button"
-                                data-theme-toggle
-                                class="theme-toggle btn-ink flex h-8 w-8 items-center justify-center"
-                                aria-label={t.themeToggle}
-                                aria-pressed="false"
-                            >
-                                <svg class="icon-moon h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                                    <path d="M20 13A8 8 0 1 1 11 4a6.5 6.5 0 0 0 9 9z" stroke-linejoin="round"/>
-                                </svg>
-                                <svg class="icon-sun h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                                    <circle cx="12" cy="12" r="4"/>
-                                    <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5 5l1.4 1.4M17.6 17.6L19 19M19 5l-1.4 1.4M6.4 17.6L5 19" stroke-linecap="round"/>
-                                </svg>
-                            </button>
+                            <ThemeToggle label={t.themeToggle} />
                         </li>
                     </ul>
                 </nav>
@@ -360,11 +272,10 @@ const NavLinks = [
             <!-- no transition:name here: an element with a view-transition name
                  is a backdrop root, which would stop every glass surface inside
                  <main> from blurring the fixed world behind the page -->
-            <main id="main-content" class="font-book">
+            <main id="main-content" class="font-book" tabindex="-1">
                 <slot />
             </main>
 
-            <ScrollToTop label={t.scrollTop} />
             <Footer locale={locale} t={t} />
         </div>
 
@@ -413,7 +324,7 @@ const NavLinks = [
                 function focusable(): HTMLElement[] {
                     return [
                         summary!,
-                        ...panel!.querySelectorAll<HTMLElement>("a[href], select"),
+                        ...panel!.querySelectorAll<HTMLElement>("a[href], select, button"),
                     ];
                 }
 
@@ -533,8 +444,8 @@ const NavLinks = [
             // alive. Skipped entirely under prefers-reduced-motion.
             function initCardPixelFields() {
                 if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-                // v9 glass cards have no pixel field
-                if (document.documentElement.dataset.design === "site") return;
+                // the public design layers (v9 mono) have no pixel field
+                if (document.documentElement.dataset.design) return;
                 const CELL = 18;
                 const COLORS = ["#10B981", "#34D399", "#6EE7B7", "#A7F3D0", "#047857"];
                 document.querySelectorAll<HTMLElement>(".card").forEach((card) => {

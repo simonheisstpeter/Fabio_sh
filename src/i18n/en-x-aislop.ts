@@ -68,6 +68,16 @@ export default {
 
   projectsTeaser: "Curated paradigm shifts, currently disrupting markets. 🚀",
 
+  // v9 index (Nachtausgabe)
+  homeLeadLabel: "delve",
+  homeLead: "Fast, accessible, and truly open –",
+  homeLeadAccent: "and, importantly, on my own server.",
+  homeArchive: "tapestry of work",
+  homeTotal: "comprehensive journey",
+  homeLetters: "let's connect",
+  homeLatestPost: "latest insight",
+  homeActive: "actively evolving",
+
   searchPlaceholder: "Search the innovation pipeline... 🔍",
   filterAll: "All",
   filterMore: "additional filtration parameters",

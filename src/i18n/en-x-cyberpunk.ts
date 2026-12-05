@@ -57,6 +57,16 @@ export default {
 
   projectsTeaser: "A glimpse into active ops.",
 
+  // v9 index (Nachtausgabe)
+  homeLeadLabel: "netfeed",
+  homeLead: "Fast, accessible, unchained –",
+  homeLeadAccent: "jacked into my own rig.",
+  homeArchive: "data vault",
+  homeTotal: "full payload",
+  homeLetters: "uplink",
+  homeLatestPost: "last transmission",
+  homeActive: "online",
+
   searchPlaceholder: "Scan the net...",
   filterAll: "All",
   filterMore: "more filters.exe",

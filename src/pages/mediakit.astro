@@ -1,7 +1,7 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import Layout from '../layouts/default.astro';
-import Loader from '../components/Loader.astro';
+import MosaicSphere from '../components/MosaicSphere.astro';
 import MosaicHead from '../components/MosaicHead.astro';
 import { getTranslations } from '../i18n/index';
 
@@ -12,21 +12,28 @@ const t = getTranslations(locale);
 const designsUrl = getRelativeLocaleUrl(locale, '/mediakit/designs/cards');
 const designsContactUrl = getRelativeLocaleUrl(locale, '/mediakit/designs/contact');
 
-// Keep in sync with the v9 palette tokens in src/styles/site-glass.css.
+// Keep in sync with the v9 "Mono Index" tokens in src/styles/site-mono.css.
 const colors = [
-  { name: 'Canvas',  hex: '#e9f7f0', class: 'swatch', style: 'background:#e9f7f0' },
-  { name: 'Ink',     hex: '#0b1a14', class: 'swatch', style: 'background:#0b1a14' },
+  { name: 'Paper',   hex: '#f2efe8', class: 'swatch', style: 'background:#f2efe8' },
+  { name: 'Ink',     hex: '#141414', class: 'swatch', style: 'background:#141414' },
   { name: 'Accent',  hex: '#047857', class: 'swatch', style: 'background:#047857' },
-  { name: 'Muted',   hex: '#33473e', class: 'swatch', style: 'background:#33473e' },
-  { name: 'Ramp',    hex: '#a7f3d0 → #047857', class: 'swatch', style: 'background:linear-gradient(90deg,#a7f3d0,#6ee7b7,#34d399,#10b981,#059669,#047857)' },
-  { name: 'Emerald-500', hex: '#10b981', class: 'swatch', style: 'background:#10b981' },
+  { name: 'Muted',   hex: '#5a5650', class: 'swatch', style: 'background:#5a5650' },
+  { name: 'Rule',    hex: '#d2ccbf', class: 'swatch', style: 'background:#d2ccbf' },
+  { name: 'Mosaic',  hex: '#a7f3d0 → #064e3b', class: 'swatch', style: 'background:linear-gradient(90deg,#a7f3d0,#6ee7b7,#34d399,#10b981,#047857,#064e3b)' },
 ];
 
 const colorsDark = [
-  { name: 'Canvas',  hex: '#050b09', class: 'swatch', style: 'background:#050b09' },
-  { name: 'Tile',    hex: '#0a1512', class: 'swatch', style: 'background:#0a1512' },
-  { name: 'Ink',     hex: '#e6fbf2', class: 'swatch', style: 'background:#e6fbf2' },
+  { name: 'Paper',   hex: '#0b0d0c', class: 'swatch', style: 'background:#0b0d0c' },
+  { name: 'Rule',    hex: '#2a302d', class: 'swatch', style: 'background:#2a302d' },
+  { name: 'Ink',     hex: '#e4ece8', class: 'swatch', style: 'background:#e4ece8' },
   { name: 'Accent',  hex: '#34d399', class: 'swatch', style: 'background:#34d399' },
+];
+
+const weights = [
+  { w: 200, use: 'display: page titles, hero, big numbers' },
+  { w: 300, use: 'headlines, project names, lead text' },
+  { w: 400, use: 'body text, labels' },
+  { w: 500, use: 'emphasis, brand' },
 ];
 ---
 
@@ -49,34 +56,16 @@ const colorsDark = [
         {t.mediakitFonts}
       </h2>
       <div class="md:w-2/3 text-fg space-y-6">
-        <div>
-          <p class="font-book text-4xl mb-3">Andes Neue Book</p>
-          <button
-            class="copy-btn chip text-left normal-case"
-            data-copy="font-family: 'AndesNeueBook', sans-serif; font-weight: 400; (display + body)"
-          >font-family: 'AndesNeueBook', sans-serif; font-weight: 400; (display + body)</button>
-        </div>
-        <div>
-          <p class="font-black text-4xl mb-3 uppercase">Andes Neue Black</p>
-          <button
-            class="copy-btn chip text-left normal-case"
-            data-copy="font-family: 'AndesNeueBlack', sans-serif; font-weight: 900; (hero only)"
-          >font-family: 'AndesNeueBlack', sans-serif; font-weight: 900; (hero only)</button>
-        </div>
-        <div>
-          <p class="font-andesNeueMedium text-3xl mb-3">Andes Neue Medium</p>
-          <button
-            class="copy-btn chip text-left normal-case"
-            data-copy="font-family: 'AndesNeueMedium', sans-serif; font-weight: 500;"
-          >font-family: 'AndesNeueMedium', sans-serif; font-weight: 500;</button>
-        </div>
-        <div>
-          <p class="font-andesNeueLight text-3xl mb-3">Andes Neue Light</p>
-          <button
-            class="copy-btn chip text-left normal-case"
-            data-copy="font-family: 'AndesNeueLight', sans-serif; font-weight: 300;"
-          >font-family: 'AndesNeueLight', sans-serif; font-weight: 300;</button>
-        </div>
+        {weights.map(({ w, use }) => (
+          <div>
+            <p class="text-4xl mb-3" style={`font-weight:${w};letter-spacing:-0.04em`}>IBM Plex Mono {w}</p>
+            <button
+              class="copy-btn chip text-left normal-case"
+              data-copy={`font-family: 'IBM Plex Mono', ui-monospace, monospace; font-weight: ${w}; (${use})`}
+            >font-family: 'IBM Plex Mono', monospace; font-weight: {w}; ({use})</button>
+          </div>
+        ))}
+        <p class="text-sm text-muted2">Self-hosted from /fonts/plex-mono (SIL Open Font License 1.1). Andes Neue stays in the archive of the v8 system.</p>
       </div>
     </section>
 
@@ -142,7 +131,7 @@ const colorsDark = [
         {t.mediakitLoader}
       </h2>
       <div class="md:w-2/3 flex justify-center">
-        <Loader big />
+        <MosaicSphere preset="sun" label="fabio.sh mosaic sphere" class="w-40" />
       </div>
     </section>
 

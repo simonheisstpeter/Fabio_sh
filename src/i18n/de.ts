@@ -57,6 +57,16 @@ export default {
 
   projectsTeaser: "Ein Blick auf meine aktuellen Arbeiten.",
 
+  // v9 index (Nachtausgabe)
+  homeLeadLabel: "Leitartikel",
+  homeLead: "Schnell, barrierefrei, offen –",
+  homeLeadAccent: "und auf meinem eigenen Server.",
+  homeArchive: "Archiv",
+  homeTotal: "Gesamtwerk",
+  homeLetters: "Zuschriften",
+  homeLatestPost: "Letzter Beitrag",
+  homeActive: "Laufend",
+
   searchPlaceholder: "Projekte suchen...",
   filterAll: "Alle",
   filterMore: "mehr Filter",

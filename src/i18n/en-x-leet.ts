@@ -56,6 +56,16 @@ export default {
 
   projectsTeaser: "4 5n34k p33k 47 my curr3n7 w0rk.",
 
+  // v9 index (Nachtausgabe)
+  homeLeadLabel: "3d170r14l",
+  homeLead: "f457, 4cc3551bl3, 0p3n –",
+  homeLeadAccent: "4nd 0n my 0wn 53rv3r.",
+  homeArchive: "4rch1v3",
+  homeTotal: "4ll w0rk",
+  homeLetters: "l3773r5",
+  homeLatestPost: "l4735t p057",
+  homeActive: "4c71v3",
+
   searchPlaceholder: "534rch pr0j3c75...",
   filterAll: "4ll",
   filterMore: "m04r f1lt3rz",

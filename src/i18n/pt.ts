@@ -57,6 +57,16 @@ export default {
 
   projectsTeaser: "Uma seleção dos meus projetos atuais.",
 
+  // v9 index (Nachtausgabe)
+  homeLeadLabel: "editorial",
+  homeLead: "Rápido, acessível, aberto –",
+  homeLeadAccent: "e no meu próprio servidor.",
+  homeArchive: "arquivo",
+  homeTotal: "obra completa",
+  homeLetters: "cartas",
+  homeLatestPost: "última publicação",
+  homeActive: "em curso",
+
   searchPlaceholder: "Pesquisar projetos...",
   filterAll: "Todos",
   filterMore: "mais filtros",

@@ -10,6 +10,7 @@
  */
 
 import { fetchWithTimeout } from "./http";
+import { safeHttpUrl } from "./safe-url";
 
 export const ATPROTO_DID = "did:plc:ip4symhldu6klwmx6c2gso66";
 export const ATPROTO_HANDLE = "fabio.sh";
@@ -212,11 +213,12 @@ function extractImages(images: unknown): FeedImage[] {
 
 function extractExternalLink(external: unknown): FeedExternalLink | null {
   const e = external as { uri?: string; title?: string; description?: string; thumb?: unknown } | undefined;
-  if (!e || typeof e.uri !== "string") return null;
+  const url = safeHttpUrl(e?.uri);
+  if (!e || !url) return null;
 
   const thumbCid = blobCid(e.thumb);
   return {
-    url: e.uri,
+    url,
     title: typeof e.title === "string" ? e.title : "",
     description: typeof e.description === "string" ? e.description : "",
     thumbUrl: thumbCid ? blobUrl(thumbCid) : null,

@@ -12,6 +12,7 @@ interface Props {
 }
 
 const { title, design, description = "Liquid Glass × turquoise mosaic, design preview" }: Props = Astro.props;
+import { THEME_INIT } from "../../../lib/inline-scripts";
 ---
 
 <!doctype html>
@@ -21,21 +22,7 @@ const { title, design, description = "Liquid Glass × turquoise mosaic, design p
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <meta name="color-scheme" content="light dark" />
         <meta name="robots" content="noindex" />
-        <script is:inline>
-            (function () {
-                try {
-                    var t = localStorage.getItem("theme");
-                    if (t !== "dark" && t !== "light") {
-                        t = window.matchMedia("(prefers-color-scheme: dark)").matches
-                            ? "dark"
-                            : "light";
-                    }
-                    document.documentElement.dataset.theme = t;
-                } catch (e) {
-                    document.documentElement.dataset.theme = "light";
-                }
-            })();
-        </script>
+        <script is:inline set:html={THEME_INIT}></script>
         <title>{title}</title>
         <meta name="description" content={description} />
         <link rel="icon" href="/carp-streamer.ico" />

@@ -9,6 +9,7 @@ const { title }: Props = Astro.props;
 const path = Astro.url.pathname;
 const navLink =
     "text-muted2 no-underline text-sm py-1 border-b-2 border-transparent transition-colors hover:text-ink hover:border-ink aria-[current=page]:text-accent aria-[current=page]:border-accent";
+import { THEME_INIT } from "../lib/inline-scripts";
 ---
 
 <!doctype html>
@@ -17,22 +18,7 @@ const navLink =
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="color-scheme" content="light dark" />
-        <script is:inline>
-            (function () {
-                try {
-                    var t = localStorage.getItem("theme");
-                    if (t !== "dark" && t !== "light") {
-                        t = window.matchMedia("(prefers-color-scheme: dark)")
-                            .matches
-                            ? "dark"
-                            : "light";
-                    }
-                    document.documentElement.dataset.theme = t;
-                } catch (e) {
-                    document.documentElement.dataset.theme = "light";
-                }
-            })();
-        </script>
+        <script is:inline set:html={THEME_INIT}></script>
         <title>{title} – Admin · fabio.sh</title>
         <link rel="icon" href="/carp-streamer.ico" />
         <meta name="robots" content="noindex,nofollow" />
@@ -104,5 +90,14 @@ const navLink =
         <main class="flex-1 p-8 max-w-275 w-full mx-auto">
             <slot />
         </main>
-    </body>
+        <script>
+        // Confirm destructive form submits (data-confirm="…"). Replaces inline
+        // onsubmit handlers, which the CSP blocks (script-src-attr 'none').
+        document.addEventListener("submit", (event) => {
+            const form = event.target as HTMLFormElement;
+            const message = form.dataset.confirm;
+            if (message && !window.confirm(message)) event.preventDefault();
+        });
+    </script>
+</body>
 </html>

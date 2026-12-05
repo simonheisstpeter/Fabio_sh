@@ -1,4 +1,5 @@
 import { DatabaseSync } from "node:sqlite";
+import { safeHttpUrl, safeSrc } from "./safe-url";
 import { join } from "path";
 import { createHmac, randomBytes } from "node:crypto";
 import { runMigrations } from "./migrate-runner.js";
@@ -112,8 +113,9 @@ function rowToProject(
     published: Boolean(row.published),
     finished: Boolean(row.finished),
     online: Boolean(row.online),
-    image: row.image,
-    url: row.url,
+    // guarded on read so rows saved before validation existed are covered too
+    image: safeSrc(row.image) ?? "",
+    url: safeHttpUrl(row.url) ?? "",
     languages: JSON.parse(row.languages),
     createdAt: row.created_at,
   };
@@ -374,7 +376,7 @@ function rowToCourse(row: CourseListRow): Course {
     status: row.status as CourseStatus,
     progress: row.progress,
     topics: JSON.parse(row.topics),
-    url: row.url,
+    url: safeHttpUrl(row.url) ?? "",
     startDate: row.start_date,
     endDate: row.end_date,
     hasCertificate: Boolean(row.has_certificate),
