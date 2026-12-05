@@ -470,8 +470,9 @@ html[data-design="mono"] .ed { max-width: 1440px; margin: 0 auto; padding: 0 2.5
    cropped at the bottom by the frame, with the mosaic sphere rising
    behind it like a sun on the horizon line. */
 html[data-design="mono"] .ed-hero {
+  --hero-h: clamp(104px, 23vw, 340px);
   position: relative;
-  height: clamp(104px, 23vw, 340px);
+  height: var(--hero-h);
   overflow: hidden;
   border-bottom: 1px solid var(--rule);
 }
@@ -487,12 +488,15 @@ html[data-design="mono"] .ed-hero h1 {
   color: var(--ink);
 }
 html[data-design="mono"] .ed-hero .ed-caret { color: var(--accent); animation: ed-blink 1.1s steps(1) infinite; }
-/* The turning globe rises behind the name, half of it below the hero's rule. */
+/* The turning globe sits behind the name like on the design canvas (Y1):
+   centre at 79% across and a third of the hero up from its rule, radius
+   about 0.7 hero heights, so the top is just cropped and the lower part
+   disappears behind the rule. */
 html[data-design="mono"] .ed-sun {
-  --globe: clamp(124px, 25vw, 380px);
+  --globe: calc(var(--hero-h) * 1.4);
   position: absolute;
-  right: 5%;
-  bottom: calc(-0.5 * var(--globe));
+  right: calc(21% - var(--globe) / 2);
+  bottom: calc(var(--hero-h) * 0.32 - var(--globe) / 2);
   width: var(--globe);
   z-index: 0;
 }
