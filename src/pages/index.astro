@@ -11,6 +11,7 @@ import { getTranslations } from "../i18n/index";
 import { getAllProjects, type Project } from "../lib/db";
 import { getLastPlayed } from "../lib/tidal";
 import { getSocialFeed } from "../lib/atproto";
+import { safeHttpUrl } from "../lib/safe-url";
 
 const locale = Astro.currentLocale ?? "de";
 const t = getTranslations(locale);
@@ -30,18 +31,17 @@ const archive = all.filter((p) => p.finished && p.online).slice(0, 4);
 // Both lookups have their own timeouts and caches (shared with /about and
 // /social), so the home page never blocks longer than one of them.
 const [track, feed] = await Promise.all([getLastPlayed(), getSocialFeed()]);
-const post = feed?.posts?.[0] ?? null;
+const latest = feed?.posts?.[0] ?? null;
+const post = latest && safeHttpUrl(latest.url) ? latest : null;
 
 const describe = (p: Project) => p.description?.[locale] ?? p.description?.de ?? p.description?.en ?? "";
-const linkOf = (p: Project) => (p.online && p.url ? p.url : projectsUrl);
-const external = (p: Project) => linkOf(p) !== projectsUrl;
-const host = (url: string) => {
-    try {
-        return new URL(url).host.replace(/^www\./, "");
-    } catch {
-        return "";
-    }
-};
+// Online projects link out (URLs are already http(s)-guarded in db.ts);
+// everything else points at the project index. One place builds the attrs.
+const linkAttrs = (p: Project) =>
+    p.online && p.url
+        ? { href: p.url, target: "_blank", rel: "noopener noreferrer" }
+        : { href: projectsUrl };
+const host = (url: string) => (url ? new URL(url).host.replace(/^www\./, "") : "");
 const short = (text: string, max = 140) => (text.length > max ? text.slice(0, max - 1).trimEnd() + "…" : text);
 const postDate = post
     ? new Date(post.createdAt).toLocaleDateString(locale, { day: "2-digit", month: "2-digit" })
@@ -52,7 +52,7 @@ const postDate = post
     <div class="ed">
         <!-- 00 hero: tight, no padding of its own -->
         <section class="ed-hero" aria-labelledby="hero-title">
-            <MosaicSphere class="ed-sun" size={45} seed={5} />
+            <MosaicSphere class="ed-sun" preset="sun" />
             <h1 id="hero-title">fabio<span class="ed-caret" aria-hidden="true">_</span><span class="sr-only"> – digital media &amp; IT</span></h1>
         </section>
         <p class="ed-meta">
@@ -63,7 +63,7 @@ const postDate = post
 
         <!-- 01 lead / featured / second -->
         <div class="ed-row">
-            <section class="ed-cell w2" aria-labelledby="lead-label" style="justify-content: space-between">
+            <section class="ed-cell w2 ed-spread" aria-labelledby="lead-label">
                 <h2 id="lead-label" class="ed-label">{t.homeLeadLabel}</h2>
                 <p class="ed-lead">{t.homeLead} <em>{t.homeLeadAccent}</em></p>
                 <a href={aboutUrl} class="ed-sub">{t.menuAbout.toLowerCase()} →</a>
@@ -71,18 +71,13 @@ const postDate = post
 
             {
                 featured && (
-                    <a
-                        href={linkOf(featured)}
-                        class="ed-cell w2"
-                        target={external(featured) ? "_blank" : undefined}
-                        rel={external(featured) ? "noopener noreferrer" : undefined}
-                    >
+                    <a {...linkAttrs(featured)} class="ed-cell w2">
                         {featured.image && (
                             <div class="ed-shot">
                                 <img src={featured.image} alt="" loading="lazy" decoding="async" />
                             </div>
                         )}
-                        <span style="display: flex; justify-content: space-between; align-items: baseline; gap: 1rem">
+                        <span class="ed-headline">
                             <span class="ed-title">{featured.title}</span>
                             <span class="ed-status">{t.homeActive}</span>
                         </span>
@@ -93,16 +88,10 @@ const postDate = post
 
             {
                 second && (
-                    <a
-                        href={linkOf(second)}
-                        class="ed-cell w1 ed-accent"
-                        style="justify-content: space-between"
-                        target={external(second) ? "_blank" : undefined}
-                        rel={external(second) ? "noopener noreferrer" : undefined}
-                    >
+                    <a {...linkAttrs(second)} class="ed-cell w1 ed-accent ed-spread">
                         <span class="ed-label">● {t.homeActive}</span>
                         <span class="ed-big-word">{second.title}</span>
-                        <span class="ed-sub">{external(second) ? host(second.url) + " ↗" : t.toProjectsLink + " →"}</span>
+                        <span class="ed-sub">{second.online && second.url ? host(second.url) + " ↗" : t.toProjectsLink + " →"}</span>
                     </a>
                 )
             }
@@ -116,11 +105,7 @@ const postDate = post
                     {
                         archive.map((p) => (
                             <li>
-                                <a
-                                    href={linkOf(p)}
-                                    target={external(p) ? "_blank" : undefined}
-                                    rel={external(p) ? "noopener noreferrer" : undefined}
-                                >
+                                <a {...linkAttrs(p)}>
                                     <span class="n">{p.title}</span>
                                     <span class="k">{p.categories[0] ?? ""}</span>
                                 </a>
@@ -135,12 +120,12 @@ const postDate = post
                     <p class="ed-label">{track ? `tidal · ${t.nowPlaying.toLowerCase()}` : "tidal"}</p>
                     {
                         track ? (
-                            <p style="font-size: 1.15rem; font-weight: 300; letter-spacing: -0.03em">
+                            <p class="ed-np">
                                 {track.title}
-                                <span class="ed-sub" style="display: block">{track.artist}</span>
+                                <span class="ed-sub">{track.artist}</span>
                             </p>
                         ) : (
-                            <p style="font-size: 1.15rem; font-weight: 300; letter-spacing: -0.03em">{t.notPlaying}.</p>
+                            <p class="ed-np">{t.notPlaying}.</p>
                         )
                     }
                 </div>
@@ -159,7 +144,7 @@ const postDate = post
                 }
             </div>
 
-            <a href={projectsUrl} class="ed-cell w1" style="justify-content: space-between">
+            <a href={projectsUrl} class="ed-cell w1 ed-spread">
                 <span class="ed-label">{t.homeTotal}</span>
                 <span class="ed-count">{all.length}</span>
                 <span>{t.toProjectsLink.toLowerCase()} →</span>
@@ -168,9 +153,9 @@ const postDate = post
 
         <!-- 03 letters + contact form -->
         <section id="contact" class="ed-letters scroll-mt-24" aria-labelledby="contact-heading">
-            <h2 id="contact-heading" class="ed-label" style="margin-bottom: 0.75rem">{t.homeLetters}</h2>
+            <h2 id="contact-heading" class="ed-label">{t.homeLetters}</h2>
             <a href="mailto:fabio@fabio.sh" class="ed-mail" data-obfuscation="0">fabio@fabio.sh</a>
-            <div style="margin-top: var(--space-section); max-width: 60rem">
+            <div class="ed-form">
                 <ContactForm t={t} sent={sent} error={error} />
             </div>
         </section>

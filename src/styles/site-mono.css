@@ -501,6 +501,10 @@ html[data-design="mono"] a.ed-cell:hover { background: var(--surface); text-deco
   html[data-design="mono"] .ed-cell { padding-left: 0; padding-right: 0; border-right: 0; border-bottom: 1px solid var(--rule); }
   html[data-design="mono"] .ed-cell:last-child { border-bottom: 0; }
 }
+html[data-design="mono"] .ed-spread { justify-content: space-between; }
+html[data-design="mono"] .ed-headline { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+html[data-design="mono"] .ed-np { font-size: 1.15rem; font-weight: 300; letter-spacing: -0.03em; }
+html[data-design="mono"] .ed-np .ed-sub { display: block; }
 html[data-design="mono"] .ed-label { margin: 0; font-size: 0.8rem; color: var(--muted2); text-transform: lowercase; }
 html[data-design="mono"] .ed-lead {
   margin: 0;
@@ -569,6 +573,8 @@ html[data-design="mono"] .ed-stack p { margin: 0; }
 
 /* Letters: the big address, then the form */
 html[data-design="mono"] .ed-letters { padding: var(--space-section) 0 calc(var(--space-section) * 0.75); border-bottom: 1px solid var(--rule); }
+html[data-design="mono"] .ed-letters > .ed-label { margin-bottom: 0.75rem; }
+html[data-design="mono"] .ed-form { margin-top: var(--space-section); max-width: 60rem; }
 html[data-design="mono"] .ed-mail {
   font-weight: 200;
   font-size: clamp(2.4rem, 6.6vw, 6rem);

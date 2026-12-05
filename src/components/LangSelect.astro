@@ -1,0 +1,19 @@
+---
+// Language switcher. Progressive: default.astro navigates on change.
+export interface LangOption {
+    value: string;
+    label: string;
+    selected: boolean;
+}
+interface Props {
+    id: string;
+    label: string;
+    options: LangOption[];
+    class?: string;
+}
+const { id, label, options, class: className = "" }: Props = Astro.props;
+---
+
+<select id={id} aria-label={label} class={`select-pixel ${className}`}>
+    {options.map((o) => <option value={o.value} selected={o.selected}>{o.label}</option>)}
+</select>

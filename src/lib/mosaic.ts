@@ -23,6 +23,17 @@ function mulberry32(seed: number) {
 export type MosaicPath = { fill: string; d: string };
 
 /**
+ * The two sphere instances used across the site, so every caller (logo,
+ * footer, hero, mediakit, favicon script) draws the identical tiles.
+ * `mark` is the brand mark and favicon, `sun` the larger hero sphere.
+ */
+export const SPHERE_PRESETS = {
+    mark: { size: 17, seed: 9 },
+    sun: { size: 45, seed: 5 },
+} as const;
+export type SpherePreset = keyof typeof SPHERE_PRESETS;
+
+/**
  * Tiles of a shaded sphere `n` cells across, grouped into one path per color
  * so the SVG stays small (one <path> per ramp step).
  */

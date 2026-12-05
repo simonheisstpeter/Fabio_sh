@@ -3,6 +3,7 @@ import type { Translations } from "../i18n/index";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { MU_SOCIAL_PROFILE_URL } from "../lib/atproto";
 import MosaicSphere from "./MosaicSphere.astro";
+import ScrollToTop from "./ScrollToTop.astro";
 
 interface Props {
     locale: string;
@@ -34,11 +35,12 @@ const footerLinks = [
 
 <footer class="site-foot select-none">
     <span class="site-foot-mark">
-        <MosaicSphere size={17} seed={9} />
+        <MosaicSphere />
         <a href={`mailto:${email}`} data-obfuscation="0">{email}</a>
     </span>
 
-    <ul aria-label="Links">
+    <nav aria-label="Footer">
+    <ul>
         <li>
             <a href={getRelativeLocaleUrl(locale, "/social")}>Bluesky</a>
         </li>
@@ -53,6 +55,7 @@ const footerLinks = [
             ))
         }
     </ul>
+    </nav>
 
     <a
         href="https://www.thegreenwebfoundation.org/green-web-check/?url=https%3A%2F%2Ffabio.sh"
@@ -61,4 +64,7 @@ const footerLinks = [
     >
         green hosting ✓
     </a>
+
+    <!-- fixed-position, so it can live inside the contentinfo landmark -->
+    <ScrollToTop label={t.scrollTop} />
 </footer>

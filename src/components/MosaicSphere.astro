@@ -1,16 +1,16 @@
 ---
 // The v9 brand mark: a shaded sphere of mosaic tiles (see src/lib/mosaic.ts).
-// Decorative by default; pass `label` to expose it as an image.
-import { spherePaths } from "../lib/mosaic";
+// Decorative by default (aria-hidden); pass `label` to expose it as an image.
+import { SPHERE_PRESETS, spherePaths, type SpherePreset } from "../lib/mosaic";
 
 interface Props {
-    size?: number;
-    seed?: number;
+    preset?: SpherePreset;
     label?: string;
     class?: string;
 }
 
-const { size = 29, seed = 21, label, class: className = "" }: Props = Astro.props;
+const { preset = "mark", label, class: className = "" }: Props = Astro.props;
+const { size, seed } = SPHERE_PRESETS[preset];
 const paths = spherePaths(size, seed);
 ---
 

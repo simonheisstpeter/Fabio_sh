@@ -20,6 +20,17 @@ utilities, admin) is untouched; v9 is a scoped layer.
   The favicon (`public/favicon.svg`, `favicon-32.png`, `apple-touch-icon.png`)
   is the same sphere at `size=17, seed=9`; the hero sun is `size=45, seed=5`.
 
+## Components (all .astro, no framework, vanilla JS only where needed)
+
+- `Brand.astro`: logo link, visible "fabio.sh" is part of the accessible name.
+- `MosaicSphere.astro`: `preset="mark"` (logo, favicon) or `preset="sun"` (hero).
+- `ThemeToggle.astro`, `LangSelect.astro`: shared by desktop and mobile nav.
+- `ScrollToTop.astro`: lives in the footer landmark, `visibility: hidden`
+  while hidden, re-bound on every `astro:page-load`.
+- `npm run favicon` regenerates the favicon set from `SPHERE_PRESETS.mark`.
+- Every href/src that comes from the DB or the feed goes through
+  `src/lib/safe-url.ts` (http(s) or same-origin paths only).
+
 ## Principles
 
 1. **One typeface.** IBM Plex Mono 200/300/400/500 (+300 italic), self-hosted

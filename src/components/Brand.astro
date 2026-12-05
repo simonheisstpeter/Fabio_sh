@@ -1,0 +1,20 @@
+---
+// Logo link (mosaic sphere + "fabio.sh"), shared by the desktop and mobile
+// nav. The visible text is part of the accessible name ("fabio.sh – Home"),
+// so voice control users can say what they see (WCAG 2.5.3).
+import { getRelativeLocaleUrl } from "astro:i18n";
+import MosaicSphere from "./MosaicSphere.astro";
+
+interface Props {
+    locale: string;
+    homeLabel: string;
+    current?: boolean;
+}
+
+const { locale, homeLabel, current = false }: Props = Astro.props;
+---
+
+<a href={getRelativeLocaleUrl(locale, "/")} class="brand" aria-current={current ? "page" : undefined}>
+    <MosaicSphere />
+    <span>fabio.sh</span><span class="sr-only"> – {homeLabel}</span>
+</a>

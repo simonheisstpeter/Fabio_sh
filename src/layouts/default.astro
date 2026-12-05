@@ -5,8 +5,9 @@ import { getTranslations, LOCALES, LOCALE_LABELS } from "../i18n/index";
 import BetaRibbon from "../components/BetaRibbon.astro";
 import Footer from "../components/Footer.astro";
 import SkipLink from "../components/SkipLink.astro";
-import ScrollToTop from "../components/ScrollToTop.astro";
-import MosaicSphere from "../components/MosaicSphere.astro";
+import Brand from "../components/Brand.astro";
+import ThemeToggle from "../components/ThemeToggle.astro";
+import LangSelect, { type LangOption } from "../components/LangSelect.astro";
 import "../styles/globals.css";
 import "../styles/site-mono.css";
 
@@ -35,6 +36,12 @@ function getPathForLocale(targetLocale: string) {
         (currentPath === "/" ? "/" : currentPath.replace(localePrefixRe, "/"))
     );
 }
+
+const langOptions: LangOption[] = LOCALES.map((l) => ({
+    value: getPathForLocale(l),
+    label: LOCALE_LABELS[l],
+    selected: l === locale,
+}));
 
 const isHome =
     currentPath === "/" ||
@@ -181,10 +188,7 @@ const NavLinks = [
             class="site-mnav fixed top-0 z-50 w-full md:hidden"
             aria-label={t.menuHome}
         >
-            <a href={getRelativeLocaleUrl(locale, "/")} class="brand" aria-label={t.menuHome}>
-                <MosaicSphere size={17} seed={9} />
-                <span aria-hidden="true">fabio.sh</span>
-            </a>
+            <Brand locale={locale} homeLabel={t.menuHome} current={isHome} />
             <details id="mobile-menu" class="group">
                 <summary
                     class="flex items-center justify-end px-6 py-4 list-none cursor-pointer select-none"
@@ -239,38 +243,9 @@ const NavLinks = [
                                 }
                             </ul>
 
-                            <select
-                                id="lang-select-mobile"
-                                aria-label={t.languageSelect}
-                                class="select-pixel mt-4 text-lg"
-                            >
-                                {
-                                    LOCALES.map((l) => (
-                                        <option
-                                            value={getPathForLocale(l)}
-                                            selected={l === locale}
-                                        >
-                                            {LOCALE_LABELS[l]}
-                                        </option>
-                                    ))
-                                }
-                            </select>
+                            <LangSelect id="lang-select-mobile" label={t.languageSelect} options={langOptions} class="mt-4 text-lg" />
 
-                            <button
-                                type="button"
-                                data-theme-toggle
-                                class="theme-toggle btn-ink mt-6 flex h-10 w-10 items-center justify-center"
-                                aria-label={t.themeToggle}
-                                aria-pressed="false"
-                            >
-                                <svg class="icon-moon h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                                    <path d="M20 13A8 8 0 1 1 11 4a6.5 6.5 0 0 0 9 9z" stroke-linejoin="round"/>
-                                </svg>
-                                <svg class="icon-sun h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                                    <circle cx="12" cy="12" r="4"/>
-                                    <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5 5l1.4 1.4M17.6 17.6L19 19M19 5l-1.4 1.4M6.4 17.6L5 19" stroke-linecap="round"/>
-                                </svg>
-                            </button>
+                            <ThemeToggle label={t.themeToggle} class="mt-6" />
                         </div>
                     </nav>
                 </div>
@@ -287,15 +262,7 @@ const NavLinks = [
                     class="flex items-center justify-between px-10 py-6"
                     aria-label="Main navigation"
                 >
-                    <a
-                        href={getRelativeLocaleUrl(locale, "/")}
-                        aria-current={isHome ? "page" : undefined}
-                        aria-label={t.menuHome}
-                        class="brand"
-                    >
-                        <MosaicSphere size={17} seed={9} />
-                        <span aria-hidden="true">fabio.sh</span>
-                    </a>
+                    <Brand locale={locale} homeLabel={t.menuHome} current={isHome} />
 
                     <ul class="list-none flex items-center gap-8 font-mono text-xs uppercase tracking-[0.18em] text-muted2"
                     >
@@ -317,39 +284,10 @@ const NavLinks = [
                             ))
                         }
                         <li>
-                            <select
-                                id="lang-select"
-                                aria-label={t.languageSelect}
-                                class="select-pixel hover:text-ink"
-                            >
-                                {
-                                    LOCALES.map((l) => (
-                                        <option
-                                            value={getPathForLocale(l)}
-                                            selected={l === locale}
-                                        >
-                                            {LOCALE_LABELS[l]}
-                                        </option>
-                                    ))
-                                }
-                            </select>
+                            <LangSelect id="lang-select" label={t.languageSelect} options={langOptions} class="hover:text-ink" />
                         </li>
                         <li>
-                            <button
-                                type="button"
-                                data-theme-toggle
-                                class="theme-toggle btn-ink flex h-8 w-8 items-center justify-center"
-                                aria-label={t.themeToggle}
-                                aria-pressed="false"
-                            >
-                                <svg class="icon-moon h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                                    <path d="M20 13A8 8 0 1 1 11 4a6.5 6.5 0 0 0 9 9z" stroke-linejoin="round"/>
-                                </svg>
-                                <svg class="icon-sun h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-                                    <circle cx="12" cy="12" r="4"/>
-                                    <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5 5l1.4 1.4M17.6 17.6L19 19M19 5l-1.4 1.4M6.4 17.6L5 19" stroke-linecap="round"/>
-                                </svg>
-                            </button>
+                            <ThemeToggle label={t.themeToggle} />
                         </li>
                     </ul>
                 </nav>
@@ -358,11 +296,10 @@ const NavLinks = [
             <!-- no transition:name here: an element with a view-transition name
                  is a backdrop root, which would stop every glass surface inside
                  <main> from blurring the fixed world behind the page -->
-            <main id="main-content" class="font-book">
+            <main id="main-content" class="font-book" tabindex="-1">
                 <slot />
             </main>
 
-            <ScrollToTop label={t.scrollTop} />
             <Footer locale={locale} t={t} />
         </div>
 
@@ -411,7 +348,7 @@ const NavLinks = [
                 function focusable(): HTMLElement[] {
                     return [
                         summary!,
-                        ...panel!.querySelectorAll<HTMLElement>("a[href], select"),
+                        ...panel!.querySelectorAll<HTMLElement>("a[href], select, button"),
                     ];
                 }
 

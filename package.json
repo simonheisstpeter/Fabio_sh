@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "astro dev",
     "prebuild": "node scripts/gen-webp.mjs",
+    "favicon": "node --experimental-strip-types --no-warnings scripts/gen-favicon.mjs",
     "build": "astro build",
     "start": "node dist/server/entry.mjs",
     "preview": "astro preview",
