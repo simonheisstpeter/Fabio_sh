@@ -7,11 +7,13 @@ interface Props {
     preset?: SpherePreset;
     label?: string;
     class?: string;
+    /** Leave out the stones where the character's eyes are. */
+    eyes?: boolean;
 }
 
-const { preset = "mark", label, class: className = "" }: Props = Astro.props;
+const { preset = "mark", label, class: className = "", eyes = false }: Props = Astro.props;
 const { size, seed } = SPHERE_PRESETS[preset];
-const paths = spherePaths(size, seed);
+const paths = spherePaths(size, seed, undefined, eyes);
 ---
 
 <svg

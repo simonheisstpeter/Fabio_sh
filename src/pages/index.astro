@@ -1,12 +1,12 @@
 ---
 // v9 "Mono Index" home, laid out as a night edition: a tight hero (cropped
-// lowercase "fabio" with the mosaic sphere rising behind it), then rows of
+// lowercase "fabio" with the mosaic globe turning behind it), then rows of
 // hairline cells with generous vertical air, then the letters section with
 // the contact form. Styles live in src/styles/site-mono.css (.ed-*).
 import { getRelativeLocaleUrl } from "astro:i18n";
 import Layout from "../layouts/default.astro";
 import ContactForm from "../components/ContactForm.astro";
-import MosaicSphere from "../components/MosaicSphere.astro";
+import MosaicGlobe from "../components/MosaicGlobe.astro";
 import { getTranslations } from "../i18n/index";
 import { getAllProjects, type Project } from "../lib/db";
 import { getLastPlayed } from "../lib/tidal";
@@ -51,8 +51,8 @@ const postDate = post
 <Layout title="fabio.sh" description="Fabio Gschweidl – digital media & IT">
     <div class="ed">
         <!-- 00 hero: tight, no padding of its own -->
-        <section class="ed-hero" aria-labelledby="hero-title">
-            <MosaicSphere class="ed-sun" preset="sun" />
+        <section class="ed-hero" aria-labelledby="hero-title" data-globe-host>
+            <MosaicGlobe class="ed-sun" />
             <h1 id="hero-title">fabio<span class="ed-caret" aria-hidden="true">_</span><span class="sr-only"> – digital media &amp; IT</span></h1>
         </section>
         <p class="ed-meta">
