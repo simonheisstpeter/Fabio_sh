@@ -171,6 +171,13 @@ function mount(root: HTMLElement): (() => void) | null {
     turnTarget = 0;
   };
 
+  // The eyes also follow the keyboard: they look at whichever field has focus.
+  const focus = (e: FocusEvent) => {
+    if (!eyes || !(e.target instanceof HTMLElement) || !e.target.matches("input, textarea, select, button, a")) return;
+    const t = e.target.getBoundingClientRect();
+    move({ clientX: t.left + Math.min(t.width, 240) / 2, clientY: t.top + t.height / 2 } as PointerEvent);
+  };
+
   const ro = new ResizeObserver(resize);
   ro.observe(canvas);
   const io = new IntersectionObserver((entries) => {
@@ -180,6 +187,7 @@ function mount(root: HTMLElement): (() => void) | null {
   io.observe(root);
   host.addEventListener("pointermove", move);
   host.addEventListener("pointerleave", leave);
+  document.addEventListener("focusin", focus);
 
   const lost = (e: Event) => {
     e.preventDefault();
@@ -200,6 +208,7 @@ function mount(root: HTMLElement): (() => void) | null {
     io.disconnect();
     host.removeEventListener("pointermove", move);
     host.removeEventListener("pointerleave", leave);
+    document.removeEventListener("focusin", focus);
     canvas.removeEventListener("webglcontextlost", lost);
   };
 }

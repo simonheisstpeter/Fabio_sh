@@ -8,6 +8,9 @@ interface Props {
     sent?: boolean;
     error?: boolean;
     action?: string;
+    /** "fields": labelled boxes (home page). "sentence": the form reads as one
+     *  sentence to fill in, the sentence parts being the labels (/contact). */
+    layout?: "fields" | "sentence";
 }
 
 const {
@@ -15,6 +18,7 @@ const {
     sent = false,
     error = false,
     action = "/api/contact",
+    layout = "fields",
 }: Props = Astro.props;
 
 // Split mosaic panel (designs variant V2): 18px square tiles, the hero
@@ -27,6 +31,88 @@ const panelTiles = Array.from({ length: 40 }, (_, i) => {
 });
 ---
 
+{layout === "sentence" ? (
+<form
+    id="contact-form"
+    action={action}
+    method="POST"
+    class="cf-sentence"
+    data-success={t.contactSuccess}
+    data-error={t.contactError}
+    data-err-name={t.contactErrName}
+    data-err-email={t.contactErrEmail}
+    data-err-message={t.contactErrMessage}
+    data-err-rate={t.contactErrRate}
+    data-sending={t.contactSending}
+>
+    {sent && <p role="status" class="cf-banner">{t.contactSuccess}</p>}
+    {error && <p role="alert" class="cf-banner">{t.contactError}</p>}
+
+    <div aria-hidden="true" class="hidden">
+        <input type="text" name="website" tabindex="-1" />
+    </div>
+    <input type="hidden" name="_t" value="" />
+
+    <!-- Each sentence part is the visible label of the field after it; the
+         field's own name follows for screen readers, so the accessible name
+         still starts with what is on screen (WCAG 2.5.3). -->
+    <p class="cf-line">
+        <label for="contact-name">{t.contactSentenceHello}<span class="sr-only"> ({t.contactName})</span></label>
+        <input
+            type="text"
+            id="contact-name"
+            name="name"
+            required
+            minlength={CONTACT_LIMITS.nameMin}
+            maxlength={CONTACT_LIMITS.nameMax}
+            autocomplete="name"
+            aria-describedby="contact-name-error"
+            placeholder={t.contactSentenceName}
+            class="cf-blank cf-blank-name"
+        />
+        <label for="contact-email">{t.contactSentenceReach}<span class="sr-only"> ({t.contactEMail})</span></label>
+        <input
+            type="email"
+            id="contact-email"
+            name="email"
+            required
+            maxlength={CONTACT_LIMITS.emailMax}
+            autocomplete="email"
+            aria-describedby="contact-email-error"
+            placeholder={t.contactSentenceEmail}
+            class="cf-blank cf-blank-email"
+        /><span>{t.contactSentenceAfter}</span>
+    </p>
+    <p class="cf-line">
+        <label for="contact-message">{t.contactSentenceAbout}<span class="sr-only"> ({t.contactMessage})</span></label>
+    </p>
+    <textarea
+        id="contact-message"
+        name="message"
+        required
+        minlength={CONTACT_LIMITS.messageMin}
+        maxlength={CONTACT_LIMITS.messageMax}
+        aria-describedby="contact-message-error"
+        rows="3"
+        placeholder={t.contactSentenceMessage}
+        class="cf-message"
+    ></textarea>
+
+    <div class="cf-errors">
+        <p id="contact-name-error" data-error-for="name" hidden></p>
+        <p id="contact-email-error" data-error-for="email" hidden></p>
+        <p id="contact-message-error" data-error-for="message" hidden></p>
+        <span data-counter aria-hidden="true" class="cf-counter"></span>
+    </div>
+
+    <div data-feedback role="status" aria-live="polite" class="hidden"></div>
+
+    <div class="cf-foot">
+        <p>{t.contactSentenceDirect} <a href="mailto:fabio@fabio.sh">fabio@fabio.sh</a></p>
+        <button type="submit" class="btn btn-solid cf-send">{t.contactButton} →</button>
+    </div>
+</form>
+) : (
 <div class="relative w-full max-w-2xl mx-auto my-20 animate-fadeIn_2200">
     <div
         class="card card-hover relative overflow-hidden flex flex-col md:flex-row"
@@ -230,6 +316,7 @@ const panelTiles = Array.from({ length: 40 }, (_, i) => {
         </div>
     </div>
 </div>
+)}
 
 <script>
     import { initContactForm } from "../lib/contact-form";

@@ -26,6 +26,14 @@ export default {
   contactErrMessage: "Your Conceptual Transmission must span between 10 and 2000 characters.",
   contactErrRate: "Transmission threshold exceeded. Please re-synchronize and attempt again later.",
   contactSending: "Synthesizing transmission…",
+  contactSentenceHello: "Hello Fabio, I hope this finds you well. My name is",
+  contactSentenceReach: "and I can be reached at",
+  contactSentenceAfter: ".",
+  contactSentenceAbout: "I'd love to delve into:",
+  contactSentenceName: "your name",
+  contactSentenceEmail: "your email",
+  contactSentenceMessage: "…feel free to elaborate on your vision.",
+  contactSentenceDirect: "Prefer a more direct channel?",
 
   // Global Domain Assets
   website: "Digital Reality Anchor 🌐",
@@ -70,8 +78,8 @@ export default {
 
   // v9 index (Nachtausgabe)
   homeLeadLabel: "delve",
-  homeLead: "Fast, accessible, and truly open –",
-  homeLeadAccent: "and, importantly, on my own server.",
+  homeLead: "Digital media, robust web infrastructure, and cutting-edge software –",
+  homeLeadAccent: "seamlessly delivered from the initial idea all the way to the server.",
   homeArchive: "tapestry of work",
   homeTotal: "comprehensive journey",
   homeLetters: "let's connect",

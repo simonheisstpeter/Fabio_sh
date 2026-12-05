@@ -22,6 +22,14 @@ export default {
   contactErrMessage: "ההודעה חייבת להכיל בין 10 ל-2000 תווים.",
   contactErrRate: "יותר מדי הודעות. אנא נסה שוב מאוחר יותר.",
   contactSending: "שולח…",
+  contactSentenceHello: "היי פביו, קוראים לי",
+  contactSentenceReach: "ואפשר להשיג אותי בכתובת",
+  contactSentenceAfter: ".",
+  contactSentenceAbout: "זה בנוגע ל:",
+  contactSentenceName: "השם שלך",
+  contactSentenceEmail: "האימייל שלך",
+  contactSentenceMessage: "…ספרו. משפט אחד מספיק, שניים עוד יותר טוב.",
+  contactSentenceDirect: "מעדיפים ישירות?",
 
   website: "אתר",
   comingSoon: "עוד בקרוב...",
@@ -57,8 +65,8 @@ export default {
 
   // v9 index (Nachtausgabe)
   homeLeadLabel: "מאמר מערכת",
-  homeLead: "מהיר, נגיש, פתוח –",
-  homeLeadAccent: "ועל השרת שלי.",
+  homeLead: "מדיה דיגיטלית, תשתיות רשת, תוכנה –",
+  homeLeadAccent: "מהרעיון ועד לשרת.",
   homeArchive: "ארכיון",
   homeTotal: "כל העבודות",
   homeLetters: "מכתבים",

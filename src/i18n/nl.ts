@@ -22,6 +22,14 @@ export default {
   contactErrMessage: "Je bericht moet tussen 10 en 2000 tekens lang zijn.",
   contactErrRate: "Te veel berichten. Probeer het later opnieuw.",
   contactSending: "Verzenden…",
+  contactSentenceHello: "hoi fabio, ik heet",
+  contactSentenceReach: "en je bereikt me via",
+  contactSentenceAfter: ".",
+  contactSentenceAbout: "het gaat over:",
+  contactSentenceName: "je naam",
+  contactSentenceEmail: "je e-mail",
+  contactSentenceMessage: "…vertel. één zin is genoeg, twee is mooier.",
+  contactSentenceDirect: "liever direct?",
 
   website: "Website",
   comingSoon: "Meer komt binnenkort...",
@@ -59,8 +67,8 @@ export default {
 
   // v9 index (Nachtausgabe)
   homeLeadLabel: "hoofdartikel",
-  homeLead: "Snel, toegankelijk, open –",
-  homeLeadAccent: "en op mijn eigen server.",
+  homeLead: "Digitale media, webinfrastructuur, software –",
+  homeLeadAccent: "van idee tot server.",
   homeArchive: "archief",
   homeTotal: "volledig werk",
   homeLetters: "brieven",

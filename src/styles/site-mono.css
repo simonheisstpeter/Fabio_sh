@@ -338,7 +338,8 @@ html[data-design="mono"] :is(.chip-active, .filter-btn.border-ink, .sort-btn.bor
 
 /* Fields: open hairline box, accent outline on focus */
 html[data-design="mono"] .field,
-html[data-design="mono"] main :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), textarea, select) {
+/* (the sentence form on /contact draws its own blanks, see .cf-*) */
+html[data-design="mono"] main :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), textarea, select):not(.cf-blank, .cf-message) {
   background: transparent;
   border: 1px solid var(--rule);
   font-size: 1rem;
@@ -444,7 +445,7 @@ html[data-design="mono"] #page-content > main { flex: 1 0 auto; }
 /* Contact form: no tile column, lowercase labels; on the index it sits
    open on the page (no frame), left-aligned under the big address */
 html[data-design="mono"] .contact-panel { display: none; }
-html[data-design="mono"] #contact-form label { text-transform: lowercase; letter-spacing: 0.02em; font-size: 0.8rem; }
+html[data-design="mono"] #contact-form:not(.cf-sentence) label { text-transform: lowercase; letter-spacing: 0.02em; font-size: 0.8rem; }
 html[data-design="mono"] #contact-form button[type="submit"] { text-transform: lowercase; }
 html[data-design="mono"] .ed-letters .card { border: 0; background: none; }
 html[data-design="mono"] .ed-letters .card > .flex-1 { padding: 0; }
@@ -653,10 +654,117 @@ html[data-design="mono"] footer.site-foot .mosaic-sphere { width: 18px; height: 
   html[data-design="mono"] footer.site-foot { padding: 1.5rem 1.25rem 2rem; }
 }
 
-/* Contact: the form, and the sphere character watching it from the side */
+/* Contact: the form as a sentence, the sphere character reading along */
 html[data-design="mono"] .contact-grid { display: grid; gap: 2rem; }
-html[data-design="mono"] .contact-eyes { width: clamp(120px, 38vw, 200px); justify-self: end; order: -1; }
+html[data-design="mono"] .contact-eyes { width: clamp(112px, 32vw, 160px); justify-self: end; order: -1; }
 @media (min-width: 768px) {
-  html[data-design="mono"] .contact-grid { grid-template-columns: minmax(0, 1fr) clamp(200px, 30vw, 400px); gap: clamp(2rem, 6vw, 6rem); align-items: start; }
+  html[data-design="mono"] .contact-grid { grid-template-columns: minmax(0, 1fr) clamp(160px, 20vw, 280px); gap: clamp(2rem, 6vw, 5rem); align-items: start; }
   html[data-design="mono"] .contact-eyes { width: 100%; order: 0; position: sticky; top: 7rem; }
+}
+html[data-design="mono"] .cf-sentence {
+  font-size: clamp(1.45rem, 3.2vw, 2.75rem);
+  font-weight: 300;
+  line-height: 1.65;
+  letter-spacing: -0.045em;
+}
+html[data-design="mono"] .cf-line { margin: 0; }
+html[data-design="mono"] .cf-line label { cursor: text; }
+html[data-design="mono"] :is(.cf-blank, .cf-message) {
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--accent);
+  border-radius: 0;
+  box-shadow: none;
+}
+html[data-design="mono"] .cf-blank { display: inline-block; max-width: 100%; margin: 0 0.25em; padding: 0 0.15em; vertical-align: baseline; }
+html[data-design="mono"] .cf-blank-name { width: 8.5em; }
+html[data-design="mono"] .cf-blank-email { width: 11em; }
+html[data-design="mono"] .cf-message {
+  display: block;
+  width: 100%;
+  min-height: 4.6em;
+  margin-top: 0.4em;
+  padding: 0.25em 0;
+  font-size: 0.62em;
+  line-height: 1.45;
+  letter-spacing: -0.03em;
+  resize: vertical;
+}
+html[data-design="mono"] :is(.cf-blank, .cf-message)::placeholder { color: var(--muted3); opacity: 1; }
+html[data-design="mono"] :is(.cf-blank, .cf-message):focus-visible { outline: none; border-bottom-width: 2px; background: var(--surface); }
+html[data-design="mono"] :is(.cf-blank, .cf-message)[aria-invalid="true"] { border-bottom: 2px dashed var(--ink); }
+html[data-design="mono"] .cf-errors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin-top: 0.75rem;
+  font-size: 0.82rem;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+html[data-design="mono"] .cf-errors p { margin: 0; color: var(--ink); }
+html[data-design="mono"] .cf-errors p::before { content: "! "; color: var(--accent); }
+html[data-design="mono"] .cf-counter { margin-left: auto; color: var(--muted2); }
+html[data-design="mono"] .cf-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-top: 2.5rem;
+  font-size: 0.9rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+html[data-design="mono"] .cf-foot p { margin: 0; color: var(--muted2); }
+html[data-design="mono"] .cf-send { padding: 0.9rem 1.6rem; }
+html[data-design="mono"] :is(.cf-banner, .form-feedback) {
+  display: block;
+  margin: 0 0 1.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--rule);
+  font-size: 0.9rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+html[data-design="mono"] .form-feedback { margin: 1.5rem 0 0; }
+html[data-design="mono"] .form-done { display: flex; align-items: center; gap: 0.75rem; padding: 2rem 0; font-size: clamp(1.4rem, 3vw, 2.4rem); font-weight: 300; letter-spacing: -0.04em; }
+html[data-design="mono"] .form-done p { margin: 0; }
+html[data-design="mono"] .form-done .dot { background: var(--accent); }
+
+/* About: a terminal session (whoami) with the sphere character beside it */
+html[data-design="mono"] .who-grid { display: grid; gap: 2rem; }
+html[data-design="mono"] .who-eyes { width: clamp(112px, 32vw, 160px); justify-self: end; order: -1; }
+@media (min-width: 900px) {
+  html[data-design="mono"] .who-grid { grid-template-columns: minmax(0, 1fr) clamp(200px, 24vw, 340px); gap: clamp(2.5rem, 6vw, 5rem); align-items: center; }
+  html[data-design="mono"] .who-eyes { width: 100%; order: 0; }
+}
+html[data-design="mono"] .term { border: 1px solid var(--rule); background: var(--surface); min-width: 0; }
+/* on paper the emerald prompt needs the page colour behind it for 4.5:1 */
+html[data-design="mono"][data-theme="light"] .term { background: var(--paper); }
+html[data-design="mono"] .term-bar {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.55rem 1rem;
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.75rem;
+  color: var(--muted2);
+}
+html[data-design="mono"] .term-body { padding: clamp(1.25rem, 3vw, 2rem) clamp(1rem, 3vw, 2rem) clamp(1.5rem, 3vw, 2.25rem); font-size: clamp(0.92rem, 1.15vw, 1.05rem); line-height: 1.6; }
+html[data-design="mono"] .term-body section { margin: 0; }
+html[data-design="mono"] .term-cmd { margin: 0; color: var(--ink); }
+html[data-design="mono"] .term-cmd .ps { color: var(--accent); margin-right: 0.35em; }
+html[data-design="mono"] .term-out { margin: 0.15rem 0 1.4rem; color: var(--muted1); max-width: 68ch; }
+html[data-design="mono"] .term-lead { color: var(--ink); }
+html[data-design="mono"] .term-dim { display: block; color: var(--muted2); font-size: 0.85em; }
+html[data-design="mono"] .term-track { display: flex; gap: 1rem; align-items: center; }
+html[data-design="mono"] .term-track p { margin: 0; }
+html[data-design="mono"] .term-track img { width: 64px; height: 64px; filter: grayscale(1); flex-shrink: 0; }
+html[data-design="mono"] .term-caret { display: inline-block; width: 0.6em; height: 1.1em; vertical-align: -0.18em; background: var(--accent); animation: ed-blink 1.1s steps(1) infinite; }
+@media (prefers-reduced-motion: reduce) {
+  html[data-design="mono"] .term-caret { animation: none; }
 }

@@ -22,6 +22,14 @@ export default {
   contactErrMessage: "Il messaggio deve contenere tra 10 e 2000 caratteri.",
   contactErrRate: "Troppi messaggi. Riprova più tardi.",
   contactSending: "Invio in corso…",
+  contactSentenceHello: "ciao fabio, mi chiamo",
+  contactSentenceReach: "e puoi scrivermi a",
+  contactSentenceAfter: ".",
+  contactSentenceAbout: "si tratta di:",
+  contactSentenceName: "il tuo nome",
+  contactSentenceEmail: "la tua e-mail",
+  contactSentenceMessage: "…racconta. basta una frase, due sono meglio.",
+  contactSentenceDirect: "preferisci scrivere direttamente?",
 
   website: "Sito web",
   comingSoon: "Prossimamente...",
@@ -59,8 +67,8 @@ export default {
 
   // v9 index (Nachtausgabe)
   homeLeadLabel: "editoriale",
-  homeLead: "Veloce, accessibile, aperto –",
-  homeLeadAccent: "e sul mio server.",
+  homeLead: "Media digitali, infrastruttura web, software –",
+  homeLeadAccent: "dall'idea al server.",
   homeArchive: "archivio",
   homeTotal: "opera completa",
   homeLetters: "lettere",

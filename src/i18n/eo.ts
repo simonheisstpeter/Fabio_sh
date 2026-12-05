@@ -22,6 +22,14 @@ export default {
   contactErrMessage: "Via mesaĝo devas havi 10 ĝis 2000 signojn.",
   contactErrRate: "Tro da mesaĝoj. Bonvolu reprovi poste.",
   contactSending: "Sendante…",
+  contactSentenceHello: "saluton fabio, mi nomiĝas",
+  contactSentenceReach: "kaj vi atingas min ĉe",
+  contactSentenceAfter: ".",
+  contactSentenceAbout: "temas pri:",
+  contactSentenceName: "via nomo",
+  contactSentenceEmail: "via retpoŝto",
+  contactSentenceMessage: "…rakontu. unu frazo sufiĉas, du estas pli belaj.",
+  contactSentenceDirect: "prefere rekte?",
 
   website: "Retejo",
   comingSoon: "Pli baldaŭ venos...",
@@ -59,8 +67,8 @@ export default {
 
   // v9 index (Nachtausgabe)
   homeLeadLabel: "ĉefartikolo",
-  homeLead: "Rapida, alirebla, malfermita –",
-  homeLeadAccent: "kaj sur mia propra servilo.",
+  homeLead: "Ciferecaj medioj, retinfrastrukturo, programaro –",
+  homeLeadAccent: "de la ideo ĝis la servilo.",
   homeArchive: "arkivo",
   homeTotal: "tuta verkaro",
   homeLetters: "leteroj",

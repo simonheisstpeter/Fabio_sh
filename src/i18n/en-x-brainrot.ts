@@ -23,6 +23,14 @@ export default {
   contactErrMessage: "Yap between 10 and 2000 characters, bestie.",
   contactErrRate: "Chill, you’re cooking too much. Try again later.",
   contactSending: "Sending, no cap…",
+  contactSentenceHello: "yo fabio, i'm",
+  contactSentenceReach: "and u can hit me up at",
+  contactSentenceAfter: " fr.",
+  contactSentenceAbout: "it's about:",
+  contactSentenceName: "ur name",
+  contactSentenceEmail: "ur email",
+  contactSentenceMessage: "…spill. one sentence is valid.",
+  contactSentenceDirect: "rather slide into the inbox?",
 
   website: "The Main Channel",
   comingSoon: "Wait for the glow up...",
@@ -60,8 +68,8 @@ export default {
 
   // v9 index (Nachtausgabe)
   homeLeadLabel: "no cap",
-  homeLead: "fast, accessible, open fr –",
-  homeLeadAccent: "and on my own server, sheesh.",
+  homeLead: "digital media, web infra, software fr –",
+  homeLeadAccent: "idea to server, no cap.",
   homeArchive: "the archive",
   homeTotal: "the whole lore",
   homeLetters: "hmu",
