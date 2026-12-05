@@ -9,11 +9,13 @@ interface Props {
     class?: string;
     /** Leave out the stones where the character's eyes are. */
     eyes?: boolean;
+    /** Share of stones left out (default 0.06, the brand mark's texture). */
+    gaps?: number;
 }
 
-const { preset = "mark", label, class: className = "", eyes = false }: Props = Astro.props;
+const { preset = "mark", label, class: className = "", eyes = false, gaps }: Props = Astro.props;
 const { size, seed } = SPHERE_PRESETS[preset];
-const paths = spherePaths(size, seed, undefined, eyes);
+const paths = spherePaths(size, seed, gaps, eyes);
 ---
 
 <svg
