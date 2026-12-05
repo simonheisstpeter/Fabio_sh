@@ -165,7 +165,40 @@ html[data-design="mono"] .brand {
   color: var(--ink);
   text-decoration: none;
 }
-html[data-design="mono"] .brand .mosaic-sphere { width: 22px; height: 22px; }
+html[data-design="mono"] .brand .mosaic-sphere { width: 22px; height: 22px; overflow: visible; transform-origin: 50% 100%; }
+/* Logo motion. Idle: every ~9 s a band of light runs over the stones (the six
+   paths are the six ramp steps, light to dark, so staggering them makes a wave
+   from the highlight into the shadow). Hover/focus: the sphere hops once and
+   the wave runs right away. Off entirely with reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-design="mono"] .brand .mosaic-sphere path { animation: brand-glint 9s ease-in-out 2s infinite; }
+  html[data-design="mono"] .brand:is(:hover, :focus-visible) .mosaic-sphere { animation: brand-hop 0.7s cubic-bezier(0.34, 1.4, 0.64, 1); }
+  html[data-design="mono"] .brand:is(:hover, :focus-visible) .mosaic-sphere path { animation: brand-wave 0.8s ease-in-out both; }
+  html[data-design="mono"] .brand .mosaic-sphere path:nth-child(2) { animation-delay: 2.08s; }
+  html[data-design="mono"] .brand .mosaic-sphere path:nth-child(3) { animation-delay: 2.16s; }
+  html[data-design="mono"] .brand .mosaic-sphere path:nth-child(4) { animation-delay: 2.24s; }
+  html[data-design="mono"] .brand .mosaic-sphere path:nth-child(5) { animation-delay: 2.32s; }
+  html[data-design="mono"] .brand .mosaic-sphere path:nth-child(6) { animation-delay: 2.4s; }
+  html[data-design="mono"] .brand:is(:hover, :focus-visible) .mosaic-sphere path:nth-child(2) { animation-delay: 0.07s; }
+  html[data-design="mono"] .brand:is(:hover, :focus-visible) .mosaic-sphere path:nth-child(3) { animation-delay: 0.14s; }
+  html[data-design="mono"] .brand:is(:hover, :focus-visible) .mosaic-sphere path:nth-child(4) { animation-delay: 0.21s; }
+  html[data-design="mono"] .brand:is(:hover, :focus-visible) .mosaic-sphere path:nth-child(5) { animation-delay: 0.28s; }
+  html[data-design="mono"] .brand:is(:hover, :focus-visible) .mosaic-sphere path:nth-child(6) { animation-delay: 0.35s; }
+}
+@keyframes brand-glint {
+  0%, 90%, 100% { opacity: 1; }
+  94% { opacity: 0.35; }
+}
+@keyframes brand-wave {
+  0%, 100% { opacity: 1; }
+  45% { opacity: 0.3; }
+}
+@keyframes brand-hop {
+  0% { transform: none; }
+  30% { transform: translateY(-4px) scale(0.94, 1.06); }
+  60% { transform: translateY(0) scale(1.08, 0.92); }
+  100% { transform: none; }
+}
 html[data-design="mono"] header.site-nav ul { gap: 2rem; }
 html[data-design="mono"] header.site-nav ul a {
   font-size: 0.82rem;
@@ -212,11 +245,15 @@ html[data-design="mono"] :is(.h-display, .wordmark) {
 /* Subpage titles: a cropped-scale lowercase masthead, no rule under it */
 html[data-design="mono"] .page-title {
   font-weight: 200;
-  font-size: clamp(4rem, 12vw, 10rem) !important;
+  font-size: clamp(3rem, 12vw, 10rem) !important;
   line-height: 0.82;
   letter-spacing: -0.085em;
   text-transform: lowercase;
+  border-bottom: 0;
   padding: 0;
+  /* long single words (e.g. "kontaktformular") must never run off a phone */
+  overflow-wrap: anywhere;
+  hyphens: auto;
   margin: clamp(2.5rem, 6vw, 4.5rem) 0 var(--space-section) !important;
 }
 html[data-design="mono"] main section > h1:not(.page-title) { background: none; padding: 0; }

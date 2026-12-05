@@ -84,6 +84,7 @@ type ProjectRow = {
   url: string;
   languages: string;
   created_at: string;
+  featured: number;
 };
 
 export type Project = {
@@ -98,7 +99,18 @@ export type Project = {
   url: string;
   languages: { lang: string; flag: string }[];
   createdAt: string;
+  /** Home page slot: 0 = none, otherwise one of FEATURED_SLOTS. */
+  featured: FeaturedSlot;
 };
+
+/** The two project slots on the home page: 1 = main card, 2 = accent card. */
+export const FEATURED_SLOTS = [1, 2] as const;
+export type FeaturedSlot = 0 | (typeof FEATURED_SLOTS)[number];
+
+export function toFeaturedSlot(value: unknown): FeaturedSlot {
+  const n = Number(value);
+  return (FEATURED_SLOTS as readonly number[]).includes(n) ? (n as FeaturedSlot) : 0;
+}
 
 function rowToProject(
   row: ProjectRow,
@@ -118,6 +130,7 @@ function rowToProject(
     url: safeHttpUrl(row.url) ?? "",
     languages: JSON.parse(row.languages),
     createdAt: row.created_at,
+    featured: toFeaturedSlot(row.featured),
   };
 }
 
@@ -200,6 +213,7 @@ export type ProjectInput = {
   image: string;
   url: string;
   languages: { lang: string; flag: string }[];
+  featured: FeaturedSlot;
 };
 
 /**
@@ -217,8 +231,8 @@ export function saveProject(input: ProjectInput, mode: "insert" | "update"): voi
       // defaults, so the column was added bare) — every insert path must
       // supply created_at itself.
       db.prepare(
-        `INSERT INTO projects (id, title, published, finished, online, image, url, languages, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO projects (id, title, published, finished, online, image, url, languages, created_at, featured)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       ).run(
         input.id,
         input.title,
@@ -229,12 +243,13 @@ export function saveProject(input: ProjectInput, mode: "insert" | "update"): voi
         input.url,
         JSON.stringify(input.languages),
         new Date().toISOString(),
+        input.featured,
       );
     } else {
       const info = db
         .prepare(
           `UPDATE projects SET title = ?, published = ?, finished = ?, online = ?,
-                               image = ?, url = ?, languages = ?
+                               image = ?, url = ?, languages = ?, featured = ?
            WHERE id = ?`,
         )
         .run(
@@ -245,9 +260,18 @@ export function saveProject(input: ProjectInput, mode: "insert" | "update"): voi
           input.image,
           input.url,
           JSON.stringify(input.languages),
+          input.featured,
           input.id,
         );
       if (info.changes === 0) throw new NotFoundError(`Project "${input.id}" not found`);
+    }
+
+    // A slot holds one project: taking it frees it everywhere else.
+    if (input.featured) {
+      db.prepare("UPDATE projects SET featured = 0 WHERE featured = ? AND id <> ?").run(
+        input.featured,
+        input.id,
+      );
     }
 
     db.prepare("DELETE FROM project_translations WHERE project_id = ?").run(input.id);
@@ -289,6 +313,7 @@ export type ProjectListItem = {
   published: boolean;
   finished: boolean;
   online: boolean;
+  featured: FeaturedSlot;
 };
 
 type ProjectListRow = {
@@ -297,13 +322,14 @@ type ProjectListRow = {
   published: number;
   finished: number;
   online: number;
+  featured: number;
 };
 
 export function getProjectsList(): ProjectListItem[] {
   return (
     getDb()
       .prepare(
-        "SELECT id, title, published, finished, online FROM projects ORDER BY id",
+        "SELECT id, title, published, finished, online, featured FROM projects ORDER BY id",
       )
       .all() as ProjectListRow[]
   ).map((r) => ({
@@ -312,6 +338,7 @@ export function getProjectsList(): ProjectListItem[] {
     published: Boolean(r.published),
     finished: Boolean(r.finished),
     online: Boolean(r.online),
+    featured: toFeaturedSlot(r.featured),
   }));
 }
 

@@ -286,4 +286,15 @@ export const MIGRATIONS = [
       db.exec("DELETE FROM admin_sessions");
     },
   },
+
+  {
+    id: 6,
+    name: "projects_add_featured",
+    up(db) {
+      if (columns(db, "projects").includes("featured")) return;
+      // Home page slot: 0 = not featured, 1 = main slot, 2 = second slot.
+      // A constant default is fine for node:sqlite's ADD COLUMN.
+      db.exec("ALTER TABLE projects ADD COLUMN featured INTEGER NOT NULL DEFAULT 0");
+    },
+  },
 ];

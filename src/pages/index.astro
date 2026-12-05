@@ -24,8 +24,11 @@ const error = Astro.url.searchParams.get("error") === "1";
 
 const all = getAllProjects();
 const current = all.filter((p) => p.published && !p.finished);
-const featured = current.find((p) => p.image) ?? current[0];
-const second = current.find((p) => p !== featured);
+// The two project cards: whatever the admin put into each slot (published
+// only), else filled from current projects as before.
+const inSlot = (slot: number) => all.find((p) => p.published && p.featured === slot);
+const featured = inSlot(1) ?? current.find((p) => p.image && p !== inSlot(2)) ?? current.find((p) => p !== inSlot(2));
+const second = inSlot(2) ?? current.find((p) => p !== featured);
 const archive = all.filter((p) => p.finished && p.online).slice(0, 4);
 
 // Both lookups have their own timeouts and caches (shared with /about and
@@ -41,6 +44,8 @@ const linkAttrs = (p: Project) =>
     p.online && p.url
         ? { href: p.url, target: "_blank", rel: "noopener noreferrer" }
         : { href: projectsUrl };
+// A featured project may be finished, so the label says what it really is.
+const status = (p: Project) => (!p.finished ? t.homeActive : p.online ? t.statusOnline : t.statusOffline);
 const host = (url: string) => (url ? new URL(url).host.replace(/^www\./, "") : "");
 const short = (text: string, max = 140) => (text.length > max ? text.slice(0, max - 1).trimEnd() + "…" : text);
 const postDate = post
@@ -79,7 +84,7 @@ const postDate = post
                         )}
                         <span class="ed-headline">
                             <span class="ed-title">{featured.title}</span>
-                            <span class="ed-status">{t.homeActive}</span>
+                            <span class="ed-status">{status(featured)}</span>
                         </span>
                         {describe(featured) && <span class="ed-sub">{short(describe(featured))}</span>}
                     </a>
@@ -89,7 +94,7 @@ const postDate = post
             {
                 second && (
                     <a {...linkAttrs(second)} class="ed-cell w1 ed-accent ed-spread">
-                        <span class="ed-label">● {t.homeActive}</span>
+                        <span class="ed-label">● {status(second)}</span>
                         <span class="ed-big-word">{second.title}</span>
                         <span class="ed-sub">{second.online && second.url ? host(second.url) + " ↗" : t.toProjectsLink + " →"}</span>
                     </a>
