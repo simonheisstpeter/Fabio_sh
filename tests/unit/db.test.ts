@@ -20,6 +20,7 @@ const project = (over: Partial<ProjectInput> = {}): ProjectInput => ({
   image: "/i.png",
   url: "https://example.com",
   languages: [{ flag: "🇩🇪", lang: "German" }],
+  featured: 0,
   ...over,
 });
 
@@ -32,12 +33,45 @@ describe("connection", () => {
     expect(db.prepare("PRAGMA foreign_keys").get()).toEqual({ foreign_keys: 1 });
     expect(db.prepare("PRAGMA journal_mode").get()).toEqual({ journal_mode: "wal" });
     expect(db.prepare("PRAGMA busy_timeout").get()).toEqual({ timeout: 5000 });
-    expect(db.prepare("SELECT MAX(id) m FROM schema_migrations").get()).toEqual({ m: 5 });
+    expect(db.prepare("SELECT MAX(id) m FROM schema_migrations").get()).toEqual({ m: 6 });
   });
 
   it("is a singleton", async () => {
     const { lib } = await setup();
     expect(lib.getDb()).toBe(lib.getDb());
+  });
+});
+
+describe("featured slots", () => {
+  it("stores the slot and reads it back", async () => {
+    const { lib } = await setup();
+    lib.saveProject(project({ featured: 2 }), "insert");
+    expect(lib.getProject("p1")!.featured).toBe(2);
+    expect(lib.getProjectsList()[0].featured).toBe(2);
+  });
+
+  it("gives a slot to one project only: taking it frees it elsewhere", async () => {
+    const { lib } = await setup();
+    lib.saveProject(project({ id: "a", featured: 1 }), "insert");
+    lib.saveProject(project({ id: "b", featured: 2 }), "insert");
+    lib.saveProject(project({ id: "c", featured: 1 }), "insert");
+    const slots = Object.fromEntries(lib.getAllProjects().map((p) => [p.id, p.featured]));
+    expect(slots).toEqual({ a: 0, b: 2, c: 1 });
+
+    lib.saveProject(project({ id: "b", featured: 1 }), "update");
+    const after = Object.fromEntries(lib.getAllProjects().map((p) => [p.id, p.featured]));
+    expect(after).toEqual({ a: 0, b: 1, c: 0 });
+  });
+
+  it("treats anything but a known slot as not featured", async () => {
+    const { lib, db } = await setup();
+    lib.saveProject(project(), "insert");
+    db.prepare("UPDATE projects SET featured = 7 WHERE id = 'p1'").run();
+    lib.invalidateProjectsCache();
+    expect(lib.getProject("p1")!.featured).toBe(0);
+    expect(lib.toFeaturedSlot("2")).toBe(2);
+    expect(lib.toFeaturedSlot("x")).toBe(0);
+    expect(lib.toFeaturedSlot(null)).toBe(0);
   });
 });
 

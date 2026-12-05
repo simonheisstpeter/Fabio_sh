@@ -22,6 +22,14 @@ export default {
   contactErrMessage: "Data packet must be 10–2000 characters.",
   contactErrRate: "Bandwidth throttled. Too many transmissions, retry later.",
   contactSending: "Transmitting…",
+  contactSentenceHello: "fabio. the handle's",
+  contactSentenceReach: "and my uplink is",
+  contactSentenceAfter: ".",
+  contactSentenceAbout: "the job:",
+  contactSentenceName: "your handle",
+  contactSentenceEmail: "your uplink",
+  contactSentenceMessage: "…talk. keep it short, the net has ears.",
+  contactSentenceDirect: "rather go direct?",
 
   website: "Net Node",
   comingSoon: "Modules loading... standby.",
@@ -59,8 +67,8 @@ export default {
 
   // v9 index (Nachtausgabe)
   homeLeadLabel: "netfeed",
-  homeLead: "Fast, accessible, unchained –",
-  homeLeadAccent: "jacked into my own rig.",
+  homeLead: "Digital media, net infrastructure, software –",
+  homeLeadAccent: "from a spark in the skull to the rig.",
   homeArchive: "data vault",
   homeTotal: "full payload",
   homeLetters: "uplink",

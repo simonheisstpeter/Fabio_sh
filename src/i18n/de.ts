@@ -22,6 +22,15 @@ export default {
   contactErrMessage: "Deine Nachricht muss zwischen 10 und 2000 Zeichen lang sein.",
   contactErrRate: "Zu viele Nachrichten. Bitte versuche es später erneut.",
   contactSending: "Wird gesendet…",
+  // contact page: the form as one sentence to fill in
+  contactSentenceHello: "hallo fabio, ich heiße",
+  contactSentenceReach: "und du erreichst mich unter",
+  contactSentenceAfter: ".",
+  contactSentenceAbout: "es geht um:",
+  contactSentenceName: "dein name",
+  contactSentenceEmail: "deine e-mail",
+  contactSentenceMessage: "…erzähl. ein satz reicht, zwei sind schöner.",
+  contactSentenceDirect: "lieber direkt?",
 
   website: "Webseite",
   comingSoon: "Bald mehr ...",
@@ -59,8 +68,8 @@ export default {
 
   // v9 index (Nachtausgabe)
   homeLeadLabel: "Leitartikel",
-  homeLead: "Schnell, barrierefrei, offen –",
-  homeLeadAccent: "und auf meinem eigenen Server.",
+  homeLead: "Digitale Medien, Webinfrastruktur, Software –",
+  homeLeadAccent: "von der Idee bis zum Server.",
   homeArchive: "Archiv",
   homeTotal: "Gesamtwerk",
   homeLetters: "Zuschriften",

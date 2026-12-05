@@ -1,4 +1,4 @@
-import { parseLanguages, type ProjectInput } from "./db";
+import { parseLanguages, toFeaturedSlot, type ProjectInput } from "./db";
 import { LOCALES } from "../i18n/locales.js";
 import { safeHttpUrl, safeLocalPath } from "./safe-url";
 
@@ -30,6 +30,7 @@ export function projectFromForm(form: FormData, id: string): ProjectInput {
     image: String(form.get("image") ?? ""),
     url: String(form.get("url") ?? ""),
     languages: parseLanguages(String(form.get("languages") ?? "")),
+    featured: toFeaturedSlot(form.get("featured")),
   };
 }
 

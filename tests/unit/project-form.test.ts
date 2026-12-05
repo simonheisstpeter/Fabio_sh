@@ -45,6 +45,14 @@ describe("projectFromForm", () => {
     });
   });
 
+  it("reads the home page slot and ignores unknown values", () => {
+    expect(projectFromForm(form({ title: "t", featured: "1" }), "id").featured).toBe(1);
+    expect(projectFromForm(form({ title: "t", featured: "2" }), "id").featured).toBe(2);
+    expect(projectFromForm(form({ title: "t", featured: "0" }), "id").featured).toBe(0);
+    expect(projectFromForm(form({ title: "t", featured: "9" }), "id").featured).toBe(0);
+    expect(projectFromForm(form({ title: "t" }), "id").featured).toBe(0);
+  });
+
   it("keeps descriptions only for real locales and drops blank ones", () => {
     const input = projectFromForm(
       form({ title: "t", desc_de: "Hallo", desc_en: "   ", desc_xx: "unknown locale" }),

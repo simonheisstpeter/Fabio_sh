@@ -22,6 +22,14 @@ export default {
   contactErrMessage: "Nuntius tuus inter 10 et 2000 litteras habere debet.",
   contactErrRate: "Nimis multi nuntii. Quaeso postea iterum conare.",
   contactSending: "Mittitur…",
+  contactSentenceHello: "salve fabio, nomen mihi est",
+  contactSentenceReach: "et me attingis apud",
+  contactSentenceAfter: ".",
+  contactSentenceAbout: "de hac re:",
+  contactSentenceName: "nomen tuum",
+  contactSentenceEmail: "inscriptio tua electronica",
+  contactSentenceMessage: "…narra. una sententia sufficit.",
+  contactSentenceDirect: "malis directe?",
 
   website: "Situs interretialis",
   comingSoon: "Plus mox veniet...",
@@ -58,8 +66,8 @@ export default {
 
   // v9 index (Nachtausgabe)
   homeLeadLabel: "editoriale",
-  homeLead: "Celer, pervius, apertus –",
-  homeLeadAccent: "et in meo servatore.",
+  homeLead: "Media digitalia, infrastructura retis, programmata –",
+  homeLeadAccent: "ab idea usque ad servatorem.",
   homeArchive: "archivum",
   homeTotal: "opera omnia",
   homeLetters: "epistulae",

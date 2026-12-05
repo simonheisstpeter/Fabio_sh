@@ -23,7 +23,17 @@ utilities, admin) is untouched; v9 is a scoped layer.
 ## Components (all .astro, no framework, vanilla JS only where needed)
 
 - `Brand.astro`: logo link, visible "fabio.sh" is part of the accessible name.
-- `MosaicSphere.astro`: `preset="mark"` (logo, favicon) or `preset="sun"` (hero).
+- `MosaicSphere.astro`: `preset="mark"` (logo, favicon) or `preset="sun"` (hero);
+  `eyes` leaves out the stones where the character's eyes sit.
+- `MosaicGlobe.astro` + `src/lib/globe.ts`: the sphere in plain WebGL 1 (one
+  fragment shader, no library). `variant="globe"` turns with continents and
+  the pointer steers the light (home hero); `variant="eyes"` is the sphere
+  character, eyes only, no mouth: the eyes follow the pointer and the focused
+  field and blink every ~4 s (/contact, /about). The SVG sphere underneath is
+  the real content: it stays for no JS, no WebGL, context loss and
+  `prefers-reduced-motion`. Pauses off-screen, torn down on view-transition swaps.
+- Logo motion (`.brand .mosaic-sphere`): a light wave over the six ramp paths
+  every ~9 s, a hop plus wave on hover/focus; nothing with reduced motion.
 - `ThemeToggle.astro`, `LangSelect.astro`: shared by desktop and mobile nav.
 - `ScrollToTop.astro`: lives in the footer landmark, `visibility: hidden`
   while hidden, re-bound on every `astro:page-load`.
@@ -65,11 +75,14 @@ light (Papier Mono)            dark (Nachtausgabe)
 `src/pages/index.astro`, classes `.ed-*` in `site-mono.css`:
 
 - `.ed-hero`: lowercase `fabio_` (Plex 200, 30vw, cropped by the frame), the
-  sphere rising behind it like a sun, blinking accent underscore.
+  turning globe (`MosaicGlobe`) rising behind it like a sun, blinking accent
+  underscore.
 - `.ed-meta`: online · coordinates · Vienna clock.
 - `.ed-row` / `.ed-cell` (`w1`, `w2`): hairline cells. Row 1: lead text,
-  featured current project (grayscale screenshot, color on hover), one solid
-  `.ed-accent` cell. Row 2: archive list, Tidal + latest Bluesky post
+  featured project (grayscale screenshot, color on hover), one solid
+  `.ed-accent` cell. Both project cards are chosen in the admin (project form,
+  "Home page": main card / second card; one project per slot, published
+  only); an empty slot falls back to the current projects. Row 2: archive list, Tidal + latest Bluesky post
   (`.ed-stack`), total project count.
 - `.ed-letters`: big mailto address, then the existing contact form, open on
   the page (no frame, no tile column).
@@ -79,12 +92,22 @@ Strings live in every locale under `home*` keys.
 ## Subpages
 
 They keep their markup; the layer restyles the shared components:
-`.page-title` becomes a lowercase Plex 200 masthead over a 3px rule,
+`.page-title` becomes a lowercase Plex 200 masthead (no rule; long words wrap),
 `.section-head`/`.list-head` become lowercase labels over a hairline,
 `.card` is an open hairline cell, chips/filters are lowercase with an ink
 block for the active state, `.divider-tiles` is a hairline with section
 air, `.mosaic-head`, `.mini-mosaic`, the marquee and the page frame are
 hidden. The footer is one hairline row (`footer.site-foot`).
+
+- `/about` is a terminal session (`.term*`): prompts and commands are
+  `aria-hidden` decoration, every output is real text (bio, about text,
+  Tidal now playing, Statusphere status, link to the projects). The eyes
+  sphere sits beside it.
+- `/contact` uses `<ContactForm layout="sentence">` (`.cf-*`): the form reads
+  as one sentence ("hallo fabio, ich heiße … und du erreichst mich unter …").
+  Each sentence part is the field's `<label>`, with the field name appended
+  for screen readers, so the accessible name starts with the visible text.
+  Strings: `contactSentence*` in every locale.
 
 ---
 

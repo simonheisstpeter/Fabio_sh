@@ -22,6 +22,11 @@ function mulberry32(seed: number) {
 
 export type MosaicPath = { fill: string; d: string };
 
+/** Eye cut-outs in unit-disc coordinates (y up), looking straight ahead. */
+function isEye(x: number, y: number): boolean {
+    return Math.abs(Math.abs(x) - 0.27) < 0.1 && Math.abs(y - 0.16) < 0.15;
+}
+
 /**
  * The two sphere instances used across the site, so every caller (logo,
  * footer, hero, mediakit, favicon script) draws the identical tiles.
@@ -35,9 +40,11 @@ export type SpherePreset = keyof typeof SPHERE_PRESETS;
 
 /**
  * Tiles of a shaded sphere `n` cells across, grouped into one path per color
- * so the SVG stays small (one <path> per ramp step).
+ * so the SVG stays small (one <path> per ramp step). With `eyes`, the stones
+ * where the character's eyes sit are left out (same place as the WebGL eyes
+ * in src/lib/globe.ts), without changing any other tile.
  */
-export function spherePaths(n = 29, seed = 21, gaps = 0.06): MosaicPath[] {
+export function spherePaths(n = 29, seed = 21, gaps = 0.06, eyes = false): MosaicPath[] {
     const rnd = mulberry32(seed);
     const c = (n - 1) / 2;
     const buckets: string[][] = MOSAIC_RAMP.map(() => []);
@@ -52,6 +59,7 @@ export function spherePaths(n = 29, seed = 21, gaps = 0.06): MosaicPath[] {
             const jitter = (rnd() - 0.5) * 1.4;
             const i = Math.min(5, Math.max(0, Math.floor(dist * 6 + jitter)));
             if (rnd() < gaps) continue;
+            if (eyes && isEye(dx / (c + 0.5), -dy / (c + 0.5))) continue;
             buckets[i].push(`M${x} ${y}h${TILE}v${TILE}h-${TILE}z`);
         }
     }
