@@ -14,7 +14,7 @@ const VERTEX = "attribute vec2 p;void main(){gl_Position=vec4(p,0.0,1.0);}";
 
 const FRAGMENT = `
 precision highp float;
-uniform vec2 uRes; uniform float uTime; uniform vec2 uLight; uniform float uTurn; uniform float uEyes; uniform vec2 uLook;
+uniform vec2 uRes; uniform float uTime; uniform vec2 uLight; uniform float uTurn; uniform float uEyes; uniform vec2 uLook; uniform float uMinCell;
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
   return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y); }
@@ -27,7 +27,8 @@ vec3 ramp(float x){ x = clamp(x, 0.0, 0.999); float i = floor(x * 6.0);
 void main(){
   float R = min(uRes.x, uRes.y) * (0.49 - uEyes * 0.02);
   vec2 C = uRes * 0.5 + vec2(0.0, uEyes * sin(uTime * 1.3) * R * 0.02);
-  float cell = 2.0 * R / 34.0;
+  // 44 stones across, like the design canvas; never smaller than ~7 CSS px
+  float cell = max(2.0 * R / 44.0, uMinCell);
   vec2 g = (gl_FragCoord.xy - C) / cell;
   vec2 f = fract(g);
   if (f.x > 0.86 || f.y > 0.86) { gl_FragColor = vec4(0.0); return; }
@@ -95,6 +96,7 @@ function mount(root: HTMLElement): (() => void) | null {
     turn: gl.getUniformLocation(program, "uTurn"),
     eyes: gl.getUniformLocation(program, "uEyes"),
     look: gl.getUniformLocation(program, "uLook"),
+    minCell: gl.getUniformLocation(program, "uMinCell"),
   };
   const eyes = root.dataset.globe === "eyes";
 
@@ -112,8 +114,9 @@ function mount(root: HTMLElement): (() => void) | null {
   let dead = false;
   const t0 = performance.now();
 
+  let dpr = 1;
   const resize = () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.max(1, Math.round(canvas.clientWidth * dpr));
     canvas.height = Math.max(1, Math.round(canvas.clientHeight * dpr));
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -133,6 +136,7 @@ function mount(root: HTMLElement): (() => void) | null {
     gl.uniform1f(u.turn, turn);
     gl.uniform1f(u.eyes, eyes ? 1 : 0);
     gl.uniform2f(u.look, look[0], look[1]);
+    gl.uniform1f(u.minCell, 7 * dpr);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
   };
 
