@@ -41,7 +41,9 @@ void main(){
   vec3 r = vec3(n.x * cs + n.z * sn, n.y, -n.x * sn + n.z * cs);
   float lon = atan(r.z, r.x), lat = asin(r.y);
   vec2 tile = floor(vec2(lon, lat) * 9.0);
-  if (hash(tile + 7.0) < 0.05) { gl_FragColor = vec4(0.0); return; }
+  // A few stones left out read as mosaic; in motion they flash as dark holes,
+  // so the globe keeps very few and the character none (its eyes are the holes).
+  if (hash(tile + 7.0) < 0.005 * (1.0 - uEyes)) { gl_FragColor = vec4(0.0); return; }
   if (uEyes > 0.5) {
     // eyes: stones left out where the eyes are; they look along uLook and
     // close for a moment every ~4 s
