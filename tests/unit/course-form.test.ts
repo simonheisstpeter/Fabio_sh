@@ -73,3 +73,16 @@ describe("courseFromForm", () => {
     });
   });
 });
+
+describe("courseFromForm url guard", () => {
+  it("keeps http(s) links and an empty url", () => {
+    expect(ok({ title: "t", url: " https://threejs-journey.com " }).url).toBe("https://threejs-journey.com");
+    expect(ok({ title: "t" }).url).toBe("");
+  });
+
+  it("refuses script and other non-http links", () => {
+    for (const url of ["javascript:alert(1)", "data:text/html,x", "/relative", "nope"]) {
+      expect(courseFromForm(form({ title: "t", url })), url).toEqual({ error: "url must be an http(s) address" });
+    }
+  });
+});

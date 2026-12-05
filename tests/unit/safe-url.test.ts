@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { safeHttpUrl, safeSrc } from "../../src/lib/safe-url";
+import { safeHttpUrl, safeLocalPath, safeSrc } from "../../src/lib/safe-url";
 
 describe("safeHttpUrl", () => {
   it("keeps absolute http(s) URLs", () => {
@@ -25,6 +25,15 @@ describe("safeSrc", () => {
   it("rejects protocol-relative and script URLs", () => {
     for (const bad of ["//evil.example/x.png", "/\\evil.example/x.png", "javascript:alert(1)", "data:image/svg+xml,<svg/>", ""]) {
       expect(safeSrc(bad), bad).toBeNull();
+    }
+  });
+});
+
+describe("safeLocalPath", () => {
+  it("accepts only same-origin paths", () => {
+    expect(safeLocalPath(" /a/b.png ")).toBe("/a/b.png");
+    for (const bad of ["https://x.example/a.png", "//x.example", "/\\x.example", "a.png", ""]) {
+      expect(safeLocalPath(bad), bad).toBeNull();
     }
   });
 });

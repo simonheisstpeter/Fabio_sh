@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { saveProject } from "../../../../lib/db";
-import { projectFromForm, slugify } from "../../../../lib/project-form";
+import { projectFromForm, slugify, validateProjectLinks } from "../../../../lib/project-form";
 import { jsonError, redirectGet, redirectTo } from "../../../../lib/response";
 
 const PROJECTS = "/admin/projects";
@@ -10,7 +10,9 @@ export const GET = redirectGet(PROJECTS);
 export const POST: APIRoute = async ({ request }) => {
   const form = await request.formData();
   const id = slugify(String(form.get("id") ?? ""));
-  const input = projectFromForm(form, id);
+  const parsed = validateProjectLinks(projectFromForm(form, id));
+  if ("error" in parsed) return jsonError(parsed.error, 400);
+  const { input } = parsed;
 
   if (!input.id || !input.title) return jsonError("id and title are required", 400);
 

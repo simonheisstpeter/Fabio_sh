@@ -3,12 +3,22 @@ import { timingSafeEqual } from "node:crypto";
 import { join } from "node:path";
 import { jsonError, jsonOk, redirectGet } from "../../lib/response.js";
 import { importToken, restoreDatabase } from "../../lib/db-restore.js";
+import { checkRateLimit, clientIp, rateLimitKeyFor } from "../../lib/rate-limit";
+
+// Token guesses per client and hour. A real restore needs one request (the
+// server restarts on success), so this only slows down guessing.
+const RATE_LIMIT = 5;
+const RATE_WINDOW = 3600;
 
 export const GET = redirectGet("/");
 
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async ({ request, clientAddress }) => {
   const token = importToken();
   if (!token) return jsonError("Not found", 404);
+
+  if (!checkRateLimit(rateLimitKeyFor(clientIp(request, clientAddress), "db-restore"), RATE_LIMIT, RATE_WINDOW).allowed) {
+    return jsonError("Too many attempts", 429);
+  }
 
   const provided = request.headers.get("x-import-token") ?? "";
   const given = Buffer.from(provided);

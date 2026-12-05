@@ -73,6 +73,7 @@ const NavLinks = [
         text: t.menuContact,
     },
 ];
+import { THEME_INIT } from "../lib/inline-scripts";
 ---
 
 <!doctype html>
@@ -81,33 +82,8 @@ const NavLinks = [
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="color-scheme" content="light dark" />
-        <!-- Set data-theme before first paint to avoid a theme flash (CSP allows inline scripts) -->
-        <script is:inline>
-            (function () {
-                try {
-                    var t = localStorage.getItem("theme");
-                    if (t !== "dark" && t !== "light") {
-                        t = window.matchMedia("(prefers-color-scheme: dark)")
-                            .matches
-                            ? "dark"
-                            : "light";
-                    }
-                    document.documentElement.dataset.theme = t;
-                } catch (e) {
-                    document.documentElement.dataset.theme = "light";
-                }
-                // ClientRouter replaces <html> attributes with the incoming page's,
-                // which the server renders without data-theme, and this script does
-                // not run again. Carry the current theme over before every swap.
-                if (!window.__themeSwap) {
-                    window.__themeSwap = true;
-                    document.addEventListener("astro:before-swap", function (e) {
-                        var cur = document.documentElement.dataset.theme;
-                        if (cur) e.newDocument.documentElement.dataset.theme = cur;
-                    });
-                }
-            })();
-        </script>
+        <!-- Set data-theme before first paint to avoid a theme flash; allowed by its CSP hash (src/lib/inline-scripts.ts) -->
+        <script is:inline set:html={THEME_INIT}></script>
         <title>{title}</title>
         <meta name="description" content={description} />
         <link rel="canonical" href={canonicalUrl} />

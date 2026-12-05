@@ -14,11 +14,14 @@ export function safeHttpUrl(raw: unknown): string | null {
   }
 }
 
-/** For src attributes: a same-origin path ("/img.png") or an absolute http(s) URL. */
-export function safeSrc(raw: unknown): string | null {
+/** A same-origin path ("/img.png"); "//host" and "/\host" are protocol-relative, so not. */
+export function safeLocalPath(raw: unknown): string | null {
   if (typeof raw !== "string") return null;
   const value = raw.trim();
-  // "/x" is same-origin; "//host" and "/\host" would be protocol-relative
-  if (/^\/(?![/\\])/.test(value)) return value;
-  return safeHttpUrl(value);
+  return /^\/(?![/\\])/.test(value) ? value : null;
+}
+
+/** For src attributes: a same-origin path or an absolute http(s) URL. */
+export function safeSrc(raw: unknown): string | null {
+  return safeLocalPath(raw) ?? safeHttpUrl(raw);
 }

@@ -1,12 +1,14 @@
 import type { APIRoute } from "astro";
 import { saveProject, deleteProject, NotFoundError } from "../../../../lib/db";
-import { projectFromForm } from "../../../../lib/project-form";
+import { projectFromForm, validateProjectLinks } from "../../../../lib/project-form";
 import { jsonError, methodOverride, redirectGet, redirectTo } from "../../../../lib/response";
 
 const PROJECTS = "/admin/projects";
 
 async function handlePut(id: string, form: FormData): Promise<Response> {
-  const input = projectFromForm(form, id);
+  const parsed = validateProjectLinks(projectFromForm(form, id));
+  if ("error" in parsed) return jsonError(parsed.error, 400);
+  const { input } = parsed;
   if (!input.title) return jsonError("title is required", 400);
 
   try {

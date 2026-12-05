@@ -66,7 +66,7 @@ const STATUS_CLASS: Record<string, string> = {
                 <div class="flex gap-3">
                   <a href={`/admin/courses/${c.id}`} class="text-gray-400 hover:text-ink transition-colors text-xs no-underline">Edit</a>
                   <form action={`/api/admin/courses/${c.id}`} method="POST"
-                    onsubmit="return confirm('Delete this course?')">
+                    data-confirm="Delete this course?">
                     <input type="hidden" name="_method" value="DELETE" />
                     <button type="submit" class="text-gray-600 hover:text-ink transition-colors text-xs bg-transparent border-0 cursor-pointer p-0">Delete</button>
                   </form>

@@ -13,6 +13,7 @@ const hasPassword = authState.passwords > 0;
 if (!hasPasskey && !hasPassword) {
   return Astro.redirect('/admin/register');
 }
+import { THEME_INIT } from "../../lib/inline-scripts";
 ---
 
 <!doctype html>
@@ -21,19 +22,7 @@ if (!hasPasskey && !hasPassword) {
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
-    <script is:inline>
-      (function () {
-        try {
-          var t = localStorage.getItem("theme");
-          if (t !== "dark" && t !== "light") {
-            t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-          }
-          document.documentElement.dataset.theme = t;
-        } catch (e) {
-          document.documentElement.dataset.theme = "light";
-        }
-      })();
-    </script>
+    <script is:inline set:html={THEME_INIT}></script>
     <link rel="icon" href="/carp-streamer.ico" />
     <title>Admin Login – fabio.sh</title>
     <meta name="robots" content="noindex,nofollow" />
