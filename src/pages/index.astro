@@ -1,81 +1,199 @@
 ---
+// v9 "Mono Index" home, laid out as a night edition: a tight hero (cropped
+// lowercase "fabio" with the mosaic sphere rising behind it), then rows of
+// hairline cells with generous vertical air, then the letters section with
+// the contact form. Styles live in src/styles/site-mono.css (.ed-*).
+import { getRelativeLocaleUrl } from "astro:i18n";
 import Layout from "../layouts/default.astro";
-import HeroGlass, { type HeroVariant } from "../components/HeroGlass.astro";
-import Marquee from "../components/Marquee.astro";
-
 import ContactForm from "../components/ContactForm.astro";
-import MiniMosaic from "../components/MiniMosaic.astro";
-import ProjectTeaser from "../components/projects/ProjectTeaser.astro";
+import MosaicSphere from "../components/MosaicSphere.astro";
 import { getTranslations } from "../i18n/index";
-import { getAllProjects } from "../lib/db";
+import { getAllProjects, type Project } from "../lib/db";
+import { getLastPlayed } from "../lib/tidal";
+import { getSocialFeed } from "../lib/atproto";
 
 const locale = Astro.currentLocale ?? "de";
 const t = getTranslations(locale);
+const projectsUrl = getRelativeLocaleUrl(locale, "/projects");
+const aboutUrl = getRelativeLocaleUrl(locale, "/about");
+const socialUrl = getRelativeLocaleUrl(locale, "/social");
 
 const sent = Astro.url.searchParams.get("sent") === "1";
 const error = Astro.url.searchParams.get("error") === "1";
 
-// /?hero=1..8 previews the other hero compositions on the live page
-const heroParam = Number(Astro.url.searchParams.get("hero"));
-const heroVariant = ([1, 2, 3, 4, 5, 6, 7, 8].includes(heroParam) ? heroParam : 7) as HeroVariant;
+const all = getAllProjects();
+const current = all.filter((p) => p.published && !p.finished);
+const featured = current.find((p) => p.image) ?? current[0];
+const second = current.find((p) => p !== featured);
+const archive = all.filter((p) => p.finished && p.online).slice(0, 4);
 
-const previewProjects = getAllProjects()
-    .filter((p) => p.published && !p.finished && p.online)
-    .slice(0, 4);
+// Both lookups have their own timeouts and caches (shared with /about and
+// /social), so the home page never blocks longer than one of them.
+const [track, feed] = await Promise.all([getLastPlayed(), getSocialFeed()]);
+const post = feed?.posts?.[0] ?? null;
+
+const describe = (p: Project) => p.description?.[locale] ?? p.description?.de ?? p.description?.en ?? "";
+const linkOf = (p: Project) => (p.online && p.url ? p.url : projectsUrl);
+const external = (p: Project) => linkOf(p) !== projectsUrl;
+const host = (url: string) => {
+    try {
+        return new URL(url).host.replace(/^www\./, "");
+    } catch {
+        return "";
+    }
+};
+const short = (text: string, max = 140) => (text.length > max ? text.slice(0, max - 1).trimEnd() + "…" : text);
+const postDate = post
+    ? new Date(post.createdAt).toLocaleDateString(locale, { day: "2-digit", month: "2-digit" })
+    : "";
 ---
 
 <Layout title="fabio.sh" description="Fabio Gschweidl – digital media & IT">
-    <!-- 00 // HERO -->
-    <HeroGlass t={t} variant={heroVariant} />
+    <div class="ed">
+        <!-- 00 hero: tight, no padding of its own -->
+        <section class="ed-hero" aria-labelledby="hero-title">
+            <MosaicSphere class="ed-sun" size={45} seed={5} />
+            <h1 id="hero-title">fabio<span class="ed-caret" aria-hidden="true">_</span><span class="sr-only"> – digital media &amp; IT</span></h1>
+        </section>
+        <p class="ed-meta">
+            <span class="on">{t.statusOnline.toLowerCase()}</span>
+            <span>vienna, at · 48.2082° n · 16.3738° e</span>
+            <span><time data-clock>--:--</time> cet</span>
+        </p>
 
-    <!-- marquee strip -->
-    <div class="mt-20 md:mt-32">
-        <Marquee
-            items={[
-                "fabio.sh",
-                "digital media & IT",
-                "web development",
-                "design",
-                "self-hosting",
-                "Vienna, AT",
-            ]}
-        />
+        <!-- 01 lead / featured / second -->
+        <div class="ed-row">
+            <section class="ed-cell w2" aria-labelledby="lead-label" style="justify-content: space-between">
+                <h2 id="lead-label" class="ed-label">{t.homeLeadLabel}</h2>
+                <p class="ed-lead">{t.homeLead} <em>{t.homeLeadAccent}</em></p>
+                <a href={aboutUrl} class="ed-sub">{t.menuAbout.toLowerCase()} →</a>
+            </section>
+
+            {
+                featured && (
+                    <a
+                        href={linkOf(featured)}
+                        class="ed-cell w2"
+                        target={external(featured) ? "_blank" : undefined}
+                        rel={external(featured) ? "noopener noreferrer" : undefined}
+                    >
+                        {featured.image && (
+                            <div class="ed-shot">
+                                <img src={featured.image} alt="" loading="lazy" decoding="async" />
+                            </div>
+                        )}
+                        <span style="display: flex; justify-content: space-between; align-items: baseline; gap: 1rem">
+                            <span class="ed-title">{featured.title}</span>
+                            <span class="ed-status">{t.homeActive}</span>
+                        </span>
+                        {describe(featured) && <span class="ed-sub">{short(describe(featured))}</span>}
+                    </a>
+                )
+            }
+
+            {
+                second && (
+                    <a
+                        href={linkOf(second)}
+                        class="ed-cell w1 ed-accent"
+                        style="justify-content: space-between"
+                        target={external(second) ? "_blank" : undefined}
+                        rel={external(second) ? "noopener noreferrer" : undefined}
+                    >
+                        <span class="ed-label">● {t.homeActive}</span>
+                        <span class="ed-big-word">{second.title}</span>
+                        <span class="ed-sub">{external(second) ? host(second.url) + " ↗" : t.toProjectsLink + " →"}</span>
+                    </a>
+                )
+            }
+        </div>
+
+        <!-- 02 archive / now playing + latest post / total -->
+        <div class="ed-row">
+            <section class="ed-cell w2" aria-labelledby="archive-label">
+                <h2 id="archive-label" class="ed-label">{t.homeArchive}</h2>
+                <ul class="ed-list">
+                    {
+                        archive.map((p) => (
+                            <li>
+                                <a
+                                    href={linkOf(p)}
+                                    target={external(p) ? "_blank" : undefined}
+                                    rel={external(p) ? "noopener noreferrer" : undefined}
+                                >
+                                    <span class="n">{p.title}</span>
+                                    <span class="k">{p.categories[0] ?? ""}</span>
+                                </a>
+                            </li>
+                        ))
+                    }
+                </ul>
+            </section>
+
+            <div class="ed-cell w1 ed-stack">
+                <div>
+                    <p class="ed-label">{track ? `tidal · ${t.nowPlaying.toLowerCase()}` : "tidal"}</p>
+                    {
+                        track ? (
+                            <p style="font-size: 1.15rem; font-weight: 300; letter-spacing: -0.03em">
+                                {track.title}
+                                <span class="ed-sub" style="display: block">{track.artist}</span>
+                            </p>
+                        ) : (
+                            <p style="font-size: 1.15rem; font-weight: 300; letter-spacing: -0.03em">{t.notPlaying}.</p>
+                        )
+                    }
+                </div>
+                {
+                    post ? (
+                        <a href={post.url} target="_blank" rel="noopener noreferrer">
+                            <span class="ed-label">@fabio.sh · {postDate}</span>
+                            <span>{short(post.text, 120)}</span>
+                        </a>
+                    ) : (
+                        <a href={socialUrl}>
+                            <span class="ed-label">{t.homeLatestPost}</span>
+                            <span>@fabio.sh →</span>
+                        </a>
+                    )
+                }
+            </div>
+
+            <a href={projectsUrl} class="ed-cell w1" style="justify-content: space-between">
+                <span class="ed-label">{t.homeTotal}</span>
+                <span class="ed-count">{all.length}</span>
+                <span>{t.toProjectsLink.toLowerCase()} →</span>
+            </a>
+        </div>
+
+        <!-- 03 letters + contact form -->
+        <section id="contact" class="ed-letters scroll-mt-24" aria-labelledby="contact-heading">
+            <h2 id="contact-heading" class="ed-label" style="margin-bottom: 0.75rem">{t.homeLetters}</h2>
+            <a href="mailto:fabio@fabio.sh" class="ed-mail" data-obfuscation="0">fabio@fabio.sh</a>
+            <div style="margin-top: var(--space-section); max-width: 60rem">
+                <ContactForm t={t} sent={sent} error={error} />
+            </div>
+        </section>
     </div>
 
-    <!-- 01 // PROJECTS -->
-    <div id="projects" class="container mx-auto px-4 md:px-12 mt-20 md:mt-32 scroll-mt-24">
-        <div class="glass px-corner p-6 md:p-10">
-        <div class="section-head">
-            <MiniMosaic />
-            <span class="idx">01 //</span>
-            <h2 class="h-display text-3xl md:text-5xl">{t.menuProjects}</h2>
-        </div>
-        <ProjectTeaser projects={previewProjects} locale={locale} t={t} plain />
-        </div>
-    </div>
-
-    <!-- tiled divider between the major sections -->
-    <div class="divider-tiles my-20 md:my-32" aria-hidden="true"></div>
-
-    <!-- 02 // CONTACT -->
-    <section
-        id="contact"
-        class="container mx-auto px-4 md:px-12 pb-32 scroll-mt-24"
-        aria-labelledby="contact-heading"
-    >
-        <div class="glass px-corner p-6 md:p-10">
-        <div class="section-head">
-            <MiniMosaic />
-            <span class="idx">02 //</span>
-            <h2 id="contact-heading" class="h-display text-3xl md:text-5xl">
-                {t.contactTitle}
-            </h2>
-        </div>
-
-        <ContactForm t={t} sent={sent} error={error} />
-        </div>
-    </section>
-
-    <!-- sunset stripe: the one block-gradient brand moment on the index page -->
-    <div class="sunset-stripe" aria-hidden="true"></div>
+    <script>
+        // Vienna wall clock in the meta row; re-armed after view transitions
+        function startClock() {
+            const el = document.querySelector<HTMLTimeElement>("[data-clock]");
+            if (!el || el.dataset.clockInit) return;
+            el.dataset.clockInit = "1";
+            const fmt = new Intl.DateTimeFormat("de-AT", {
+                hour: "2-digit",
+                minute: "2-digit",
+                timeZone: "Europe/Vienna",
+            });
+            const tick = () => {
+                el.textContent = fmt.format(new Date());
+            };
+            tick();
+            const id = window.setInterval(tick, 15_000);
+            document.addEventListener("astro:before-swap", () => window.clearInterval(id), { once: true });
+        }
+        document.addEventListener("astro:page-load", startClock);
+    </script>
 </Layout>

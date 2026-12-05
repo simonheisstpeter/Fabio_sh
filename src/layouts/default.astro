@@ -4,12 +4,11 @@ import { getRelativeLocaleUrl } from "astro:i18n";
 import { getTranslations, LOCALES, LOCALE_LABELS } from "../i18n/index";
 import BetaRibbon from "../components/BetaRibbon.astro";
 import Footer from "../components/Footer.astro";
-import Loader from "../components/Loader.astro";
 import SkipLink from "../components/SkipLink.astro";
 import ScrollToTop from "../components/ScrollToTop.astro";
-import GlassWorld from "../components/GlassWorld.astro";
+import MosaicSphere from "../components/MosaicSphere.astro";
 import "../styles/globals.css";
-import "../styles/site-glass.css";
+import "../styles/site-mono.css";
 
 interface Props {
     title?: string;
@@ -70,7 +69,7 @@ const NavLinks = [
 ---
 
 <!doctype html>
-<html lang={locale} class="scroll-smooth" data-design="site">
+<html lang={locale} class="scroll-smooth" data-design="mono">
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -107,12 +106,10 @@ const NavLinks = [
         <link rel="canonical" href={canonicalUrl} />
 
         <!-- Favicons -->
-        <link rel="icon" href="/carp-streamer.ico" />
-         <!--  <link
-            rel="apple-touch-icon"
-            href="/apple-touch-icon.png"
-            sizes="180x180"
-        /> -->
+        <!-- v9: the mosaic sphere (same tiles as src/lib/mosaic.ts, n=17 seed=9) -->
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
 
         <!-- Open Graph -->
         <meta property="og:type" content="website" />
@@ -128,18 +125,18 @@ const NavLinks = [
         <meta name="twitter:description" content={description} />
         <meta name="twitter:image" content={`${siteUrl}${ogImage}`} />
 
-        <!-- Font preloads: only the two shipped faces (Black for the hero,
-             Book for everything else) -->
+        <!-- Font preloads: the two Plex Mono weights every page paints first
+             (200 for the big lowercase titles, 400 for text) -->
         <link
             rel="preload"
-            href="/fonts/AndesNeue-Black.woff2"
+            href="/fonts/plex-mono/ibm-plex-mono-latin-200-normal.woff2"
             as="font"
             type="font/woff2"
             crossorigin="anonymous"
         />
         <link
             rel="preload"
-            href="/fonts/AndesNeue-Book.woff2"
+            href="/fonts/plex-mono/ibm-plex-mono-latin-400-normal.woff2"
             as="font"
             type="font/woff2"
             crossorigin="anonymous"
@@ -172,9 +169,6 @@ const NavLinks = [
         class="cursor-fabiosh min-h-screen bg-canvas text-fg font-andesNeueLight relative"
     >
         <SkipLink />
-        <!-- v9 world: fixed glowing tile grid behind every public page;
-             persisted across view transitions so it never re-renders -->
-        <div transition:persist="site-world"><GlassWorld variant="c" /></div>
         <!-- Reading progress: thin accent line at the very top -->
         <div class="scroll-progress" aria-hidden="true"></div>
         <a href="#" id="top" class="sr-only" tabindex="-1" aria-hidden="true"
@@ -187,6 +181,10 @@ const NavLinks = [
             class="site-mnav fixed top-0 z-50 w-full md:hidden"
             aria-label={t.menuHome}
         >
+            <a href={getRelativeLocaleUrl(locale, "/")} class="brand" aria-label={t.menuHome}>
+                <MosaicSphere size={17} seed={9} />
+                <span aria-hidden="true">fabio.sh</span>
+            </a>
             <details id="mobile-menu" class="group">
                 <summary
                     class="flex items-center justify-end px-6 py-4 list-none cursor-pointer select-none"
@@ -293,10 +291,10 @@ const NavLinks = [
                         href={getRelativeLocaleUrl(locale, "/")}
                         aria-current={isHome ? "page" : undefined}
                         aria-label={t.menuHome}
-                        class="no-underline flex items-center gap-3"
+                        class="brand"
                     >
-                        <span class="mini-mosaic" aria-hidden="true"></span>
-                        <Loader />
+                        <MosaicSphere size={17} seed={9} />
+                        <span aria-hidden="true">fabio.sh</span>
                     </a>
 
                     <ul class="list-none flex items-center gap-8 font-mono text-xs uppercase tracking-[0.18em] text-muted2"
@@ -533,8 +531,8 @@ const NavLinks = [
             // alive. Skipped entirely under prefers-reduced-motion.
             function initCardPixelFields() {
                 if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-                // v9 glass cards have no pixel field
-                if (document.documentElement.dataset.design === "site") return;
+                // the public design layers (v9 mono) have no pixel field
+                if (document.documentElement.dataset.design) return;
                 const CELL = 18;
                 const COLORS = ["#10B981", "#34D399", "#6EE7B7", "#A7F3D0", "#047857"];
                 document.querySelectorAll<HTMLElement>(".card").forEach((card) => {

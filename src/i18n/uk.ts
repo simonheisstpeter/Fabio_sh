@@ -56,6 +56,16 @@ export default {
 
   projectsTeaser: "Погляньте на мої поточні проєкти.",
 
+  // v9 index (Nachtausgabe)
+  homeLeadLabel: "передовиця",
+  homeLead: "Швидко, доступно, відкрито –",
+  homeLeadAccent: "і на моєму власному сервері.",
+  homeArchive: "архів",
+  homeTotal: "усі роботи",
+  homeLetters: "листи",
+  homeLatestPost: "останній допис",
+  homeActive: "триває",
+
   searchPlaceholder: "Пошук проєктів...",
   filterAll: "Усі",
   filterMore: "більше фільтрів",

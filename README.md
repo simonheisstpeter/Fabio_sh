@@ -5,7 +5,7 @@ Personal website — built with Astro 5 (SSR), plain CSS, SQLite via `node:sqlit
 ## Stack
 
 - **Framework**: Astro 5, `output: server`, `@astrojs/node` standalone adapter
-- **Styling**: hand-written CSS in `src/styles/globals.css` — black & white, simple HTML elements with pixel-block accents (no framework)
+- **Styling**: hand-written CSS, no framework — `src/styles/globals.css` (v8 base + utilities) and `src/styles/site-mono.css` (v9 "Mono Index" layer for public pages, IBM Plex Mono, see `docs/DESIGN-SYSTEM.md`)
 - **Database**: SQLite via Node's built-in `node:sqlite` — file at `db/fabio.db`
 - **Auth**: WebAuthn passkeys + scrypt password hashing via `node:crypto`
 - **i18n**: Astro built-in, 23 locales (de default/no prefix, all others prefixed)

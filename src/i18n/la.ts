@@ -56,6 +56,16 @@ export default {
 
   projectsTeaser: "Inspice opera mea praesentia.",
 
+  // v9 index (Nachtausgabe)
+  homeLeadLabel: "editoriale",
+  homeLead: "Celer, pervius, apertus –",
+  homeLeadAccent: "et in meo servatore.",
+  homeArchive: "archivum",
+  homeTotal: "opera omnia",
+  homeLetters: "epistulae",
+  homeLatestPost: "nuntius novissimus",
+  homeActive: "agitur",
+
   searchPlaceholder: "Quaerere proiecta...",
   filterAll: "Omnia",
   filterMore: "plura filtra",

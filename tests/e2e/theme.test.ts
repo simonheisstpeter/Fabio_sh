@@ -37,57 +37,60 @@ describe("dark/light theme system", () => {
     expect(html).toContain('aria-label="Farbschema wechseln"'); // default locale de
   });
 
-  it("public pages render the v9 glass world; admin keeps the v8 frame — no pixel strips or corner blocks", async () => {
-    // v9 "Prism Tile": public layout opts in via data-design="site" and a fixed
-    // glowing tile grid; the brutalist page frame is retired there
+  it("public pages render the v9 mono layer; admin keeps the v8 frame — no glass world, no pixel strips", async () => {
+    // v9 "Mono Index": public layout opts in via data-design="mono"; the glass
+    // world and the brutalist page frame are retired there
     for (const path of ["/", "/projects", "/about", "/contact", "/courses", "/404"]) {
       const res = await anon.get(path);
       expect([200, 404], path).toContain(res.status); // /404 renders with status 404
       const html = await res.text();
-      expect(html, path).toContain('data-design="site"');
-      expect(html, path).toContain("g-world g-world-c");
+      expect(html, path).toContain('data-design="mono"');
+      expect(html, path).not.toContain("g-world");
       expect(html, path).not.toContain('class="page-frame"');
       expect(html, path).not.toContain("edge-strip");
       expect(html, path).not.toContain("pixel-strip");
       expect(html, path).not.toContain("fc fc-");
+      // the mosaic sphere is the brand mark in the nav and the favicon
+      expect(html, path).toContain("mosaic-sphere");
+      expect(html, path).toContain('href="/favicon.svg"');
     }
     // fresh DB has no admin yet, so /admin/login redirects to /admin/register;
     // the admin layout never opts into the public design layer
     const admin = await (await anon.get("/admin/register")).text();
     expect(admin).toContain('class="page-frame"');
-    expect(admin).not.toContain('data-design="site"');
+    expect(admin).not.toContain('data-design="mono"');
   });
 
-  it("the index hero renders variant 7 by default and previews others via ?hero=", async () => {
-    const def = await (await anon.get("/")).text();
-    expect(def).toContain('class="gh gh-v7"');
-    expect(def).toContain('class="gh-veil"');
-    expect((await (await anon.get("/?hero=8")).text())).toContain('class="gh gh-v8 gh-v5"');
-    const v3 = await (await anon.get("/?hero=3")).text();
-    expect(v3).toContain('class="gh gh-v3"');
-    const bogus = await (await anon.get("/?hero=99")).text();
-    expect(bogus).toContain('class="gh gh-v7"');
-  });
-
-  it("preloads exactly the two used Andes Neue faces; pixel fonts are gone", async () => {
+  it("the index renders the night edition: cropped lowercase hero, hairline cells, letters + form", async () => {
     const html = await (await anon.get("/")).text();
-    for (const face of ["AndesNeue-Black", "AndesNeue-Book"]) {
-      expect(html).toContain(`/fonts/${face}.woff2`);
+    expect(html).toContain('class="ed-hero"');
+    expect(html).toMatch(/<h1 id="hero-title">fabio</);
+    expect(html).toContain("ed-sun");
+    expect(html).toContain('class="ed-row"');
+    expect(html).toContain('id="contact"');
+    // the old glass hero, its ?hero= previews and the marquee are gone
+    expect(html).not.toContain("gh-v");
+    expect(html).not.toContain("marquee");
+    expect(await (await anon.get("/?hero=3")).text()).not.toContain("gh-v3");
+  });
+
+  it("preloads the two Plex Mono weights painted first; Andes Neue is no longer preloaded", async () => {
+    const html = await (await anon.get("/")).text();
+    for (const w of ["200", "400"]) {
+      expect(html).toContain(`/fonts/plex-mono/ibm-plex-mono-latin-${w}-normal.woff2`);
     }
-    // Medium + Light were dropped in the v8 perf pass (Book covers body text);
-    // ExtraLight + Bold were never referenced by a family/class and are not shipped
-    expect(html).not.toContain("AndesNeue-Medium.woff2");
-    expect(html).not.toContain("AndesNeue-Light.woff2");
-    expect(html).not.toContain("AndesNeue-ExtraLight.woff2");
-    expect(html).not.toContain("AndesNeue-Bold.woff2");
+    expect(html).not.toContain('href="/fonts/AndesNeue-Black.woff2"');
+    expect(html).not.toContain('href="/fonts/AndesNeue-Book.woff2"');
     expect(html).not.toContain("handjet");
     expect(html).not.toContain("silkscreen");
-    const font = await anon.get("/fonts/AndesNeue-Book.woff2");
+    const font = await anon.get("/fonts/plex-mono/ibm-plex-mono-latin-200-normal.woff2");
     expect(font.status).toBe(200);
     expect(font.headers.get("content-type")).toContain("font/woff2");
+    const fav = await anon.get("/favicon.svg");
+    expect(fav.status).toBe(200);
   });
 
-  it("ships dark tokens, the frame and the display type system in the built CSS", async () => {
+  it("ships dark tokens, the mono layer and the display type system in the built CSS", async () => {
     const html = await (await anon.get("/")).text();
     const hrefs = [...html.matchAll(/<link[^>]+href="([^"]+\.css)"[^>]*>/g)].map((m) => m[1]);
     expect(hrefs.length, "stylesheet links in HTML").toBeGreaterThan(0);
@@ -98,16 +101,16 @@ describe("dark/light theme system", () => {
     expect(css).toContain("--ink-rgb:230 251 242");
     expect(css).toContain("--paper:#0a1512");
     expect(css).toContain(".page-frame");
-    // v9 public design layer: emerald glass tokens for both themes
-    expect(css).toContain("html[data-design=site]");
-    expect(css).toContain("--paper:#050b09");
-    expect(css).toContain("backdrop-filter");
+    // v9 public design layer: Papier Mono (light) and Nachtausgabe (dark) tokens
+    expect(css).toContain("html[data-design=mono]");
+    expect(css).toContain("--paper:#f2efe8");
+    expect(css).toContain("--paper:#0b0d0c");
+    expect(css).toContain("IBM Plex Mono");
+    expect(css).toContain(".ed-hero");
+    expect(css).not.toContain("html[data-design=site]");
     expect(css).toContain(".font-display");
     expect(css).toContain(".h-display");
     expect(css).toContain(".caret");
-    for (const fam of ['"AndesNeueBlack"', '"AndesNeueBook"']) {
-      expect(css, fam).toContain(fam);
-    }
     expect(css).not.toContain("AndesNeueMedium");
     expect(css).not.toContain("AndesNeueLight");
     expect(css).not.toContain("AndesNeueExtraLight");

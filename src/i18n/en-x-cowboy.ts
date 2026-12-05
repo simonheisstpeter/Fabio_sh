@@ -58,6 +58,16 @@ export default {
 
   projectsTeaser: "A glimpse at what I'm workin' on.",
 
+  // v9 index (Nachtausgabe)
+  homeLeadLabel: "front page",
+  homeLead: "Quick, fair to all, wide open –",
+  homeLeadAccent: "and on my own ranch server.",
+  homeArchive: "the old trail",
+  homeTotal: "whole herd",
+  homeLetters: "mail sack",
+  homeLatestPost: "latest holler",
+  homeActive: "ridin'",
+
   searchPlaceholder: "Search the ranch...",
   filterAll: "All",
   filterMore: "more filters, partner",

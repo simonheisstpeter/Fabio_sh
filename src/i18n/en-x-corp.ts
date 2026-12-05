@@ -57,6 +57,16 @@ export default {
 
   projectsTeaser: "A curated selection of active initiatives.",
 
+  // v9 index (Nachtausgabe)
+  homeLeadLabel: "thought leadership",
+  homeLead: "Scalable, inclusive, synergistic –",
+  homeLeadAccent: "and fully self-hosted, end to end.",
+  homeArchive: "legacy portfolio",
+  homeTotal: "total impact",
+  homeLetters: "inbound",
+  homeLatestPost: "latest update",
+  homeActive: "in flight",
+
   searchPlaceholder: "Search initiatives...",
   filterAll: "All",
   filterMore: "additional filtering options",

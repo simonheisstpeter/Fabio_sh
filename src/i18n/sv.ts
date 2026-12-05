@@ -57,6 +57,16 @@ export default {
 
   projectsTeaser: "En inblick i mina nuvarande projekt.",
 
+  // v9 index (Nachtausgabe)
+  homeLeadLabel: "ledare",
+  homeLead: "Snabbt, tillgängligt, öppet –",
+  homeLeadAccent: "och på min egen server.",
+  homeArchive: "arkiv",
+  homeTotal: "samlade verk",
+  homeLetters: "brev",
+  homeLatestPost: "senaste inlägget",
+  homeActive: "pågående",
+
   searchPlaceholder: "Sök projekt...",
   filterAll: "Alla",
   filterMore: "fler filter",

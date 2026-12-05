@@ -57,6 +57,16 @@ export default {
 
   projectsTeaser: "A record of active missions.",
 
+  // v9 index (Nachtausgabe)
+  homeLeadLabel: "opening crawl",
+  homeLead: "Fast, accessible, free –",
+  homeLeadAccent: "and on my own star cruiser.",
+  homeArchive: "holocron",
+  homeTotal: "complete saga",
+  homeLetters: "transmissions",
+  homeLatestPost: "latest holonet post",
+  homeActive: "in progress",
+
   searchPlaceholder: "Scan the archive...",
   filterAll: "All",
   filterMore: "more filters, you seek",

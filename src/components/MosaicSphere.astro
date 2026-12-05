@@ -1,0 +1,26 @@
+---
+// The v9 brand mark: a shaded sphere of mosaic tiles (see src/lib/mosaic.ts).
+// Decorative by default; pass `label` to expose it as an image.
+import { spherePaths } from "../lib/mosaic";
+
+interface Props {
+    size?: number;
+    seed?: number;
+    label?: string;
+    class?: string;
+}
+
+const { size = 29, seed = 21, label, class: className = "" }: Props = Astro.props;
+const paths = spherePaths(size, seed);
+---
+
+<svg
+    class={`mosaic-sphere ${className}`}
+    viewBox={`0 0 ${size} ${size}`}
+    role={label ? "img" : undefined}
+    aria-label={label}
+    aria-hidden={label ? undefined : "true"}
+    focusable="false"
+>
+    {paths.map((p) => <path fill={p.fill} d={p.d} />)}
+</svg>

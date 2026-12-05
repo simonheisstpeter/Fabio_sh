@@ -55,6 +55,16 @@ export default {
 
   projectsTeaser: "מבחר מהפרויקטים הנוכחיים שלי.",
 
+  // v9 index (Nachtausgabe)
+  homeLeadLabel: "מאמר מערכת",
+  homeLead: "מהיר, נגיש, פתוח –",
+  homeLeadAccent: "ועל השרת שלי.",
+  homeArchive: "ארכיון",
+  homeTotal: "כל העבודות",
+  homeLetters: "מכתבים",
+  homeLatestPost: "הפוסט האחרון",
+  homeActive: "פעיל",
+
   searchPlaceholder: "חיפוש פרויקטים...",
   filterAll: "הכל",
   filterMore: "עוד מסננים",

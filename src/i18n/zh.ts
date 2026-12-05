@@ -56,6 +56,16 @@ export default {
 
   projectsTeaser: "我当前项目的精选概览。",
 
+  // v9 index (Nachtausgabe)
+  homeLeadLabel: "社论",
+  homeLead: "快速、无障碍、开放 –",
+  homeLeadAccent: "并运行在我自己的服务器上。",
+  homeArchive: "档案",
+  homeTotal: "全部作品",
+  homeLetters: "来信",
+  homeLatestPost: "最新动态",
+  homeActive: "进行中",
+
   searchPlaceholder: "搜索项目...",
   filterAll: "全部",
   filterMore: "更多筛选",

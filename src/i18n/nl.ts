@@ -57,6 +57,16 @@ export default {
 
   projectsTeaser: "Een kijkje in mijn huidige projecten.",
 
+  // v9 index (Nachtausgabe)
+  homeLeadLabel: "hoofdartikel",
+  homeLead: "Snel, toegankelijk, open –",
+  homeLeadAccent: "en op mijn eigen server.",
+  homeArchive: "archief",
+  homeTotal: "volledig werk",
+  homeLetters: "brieven",
+  homeLatestPost: "laatste post",
+  homeActive: "lopend",
+
   searchPlaceholder: "Projecten zoeken...",
   filterAll: "Alle",
   filterMore: "meer filters",

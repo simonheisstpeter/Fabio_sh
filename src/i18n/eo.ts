@@ -57,6 +57,16 @@ export default {
 
   projectsTeaser: "Rigardu miajn nunajn projektojn.",
 
+  // v9 index (Nachtausgabe)
+  homeLeadLabel: "ĉefartikolo",
+  homeLead: "Rapida, alirebla, malfermita –",
+  homeLeadAccent: "kaj sur mia propra servilo.",
+  homeArchive: "arkivo",
+  homeTotal: "tuta verkaro",
+  homeLetters: "leteroj",
+  homeLatestPost: "lasta afiŝo",
+  homeActive: "aktiva",
+
   searchPlaceholder: "Serĉi projektojn...",
   filterAll: "Ĉiuj",
   filterMore: "pli da filtriloj",
