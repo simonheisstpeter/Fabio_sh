@@ -74,17 +74,22 @@ describe("dark/light theme system", () => {
     expect(await (await anon.get("/?hero=3")).text()).not.toContain("gh-v3");
   });
 
-  it("preloads the two Plex Mono weights painted first; Andes Neue is no longer preloaded", async () => {
+  it("preloads the two Plex Mono weights painted first (hashed, immutable); Andes Neue is no longer preloaded", async () => {
     const html = await (await anon.get("/")).text();
+    // fonts are Vite assets: hashed names under /_astro/, cached for a year
+    const preloads: string[] = [];
     for (const w of ["200", "400"]) {
-      expect(html).toContain(`/fonts/plex-mono/ibm-plex-mono-latin-${w}-normal.woff2`);
+      const m = html.match(new RegExp(`href="(/_astro/ibm-plex-mono-latin-${w}-normal\\.[\\w-]+\\.woff2)"`));
+      expect(m, `preload ${w}`).not.toBeNull();
+      preloads.push(m![1]);
     }
     expect(html).not.toContain('href="/fonts/AndesNeue-Black.woff2"');
     expect(html).not.toContain('href="/fonts/AndesNeue-Book.woff2"');
     expect(html).not.toContain("handjet");
     expect(html).not.toContain("silkscreen");
-    const font = await anon.get("/fonts/plex-mono/ibm-plex-mono-latin-200-normal.woff2");
+    const font = await anon.get(preloads[0]);
     expect(font.status).toBe(200);
+    expect(font.headers.get("cache-control")).toContain("immutable");
     expect(font.headers.get("content-type")).toContain("font/woff2");
     // shipped without TrueType hinting: ~9.4 KB instead of ~15 KB per weight
     expect((await font.arrayBuffer()).byteLength).toBeLessThan(11_000);
@@ -96,6 +101,8 @@ describe("dark/light theme system", () => {
     const html = await (await anon.get("/")).text();
     const hrefs = [...html.matchAll(/<link[^>]+href="([^"]+\.css)"[^>]*>/g)].map((m) => m[1]);
     expect(hrefs.length, "stylesheet links in HTML").toBeGreaterThan(0);
+    // mediakit design samples are components, not pages, so their CSS stays off the site
+    expect(hrefs.join(" ")).not.toMatch(/CardSample|ContactSample/);
     let css = "";
     for (const href of hrefs) css += await (await anon.get(href)).text();
     // built CSS is minified: attribute quotes and spaces after colons are stripped

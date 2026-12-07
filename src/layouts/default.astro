@@ -74,6 +74,9 @@ const NavLinks = [
     },
 ];
 import { THEME_INIT } from "../lib/inline-scripts";
+// Hashed by Vite, so they get the immutable one-year cache of /_astro/
+import plexLight from "../assets/fonts/plex-mono/ibm-plex-mono-latin-200-normal.woff2?url";
+import plexRegular from "../assets/fonts/plex-mono/ibm-plex-mono-latin-400-normal.woff2?url";
 ---
 
 <!doctype html>
@@ -112,14 +115,14 @@ import { THEME_INIT } from "../lib/inline-scripts";
              (200 for the big lowercase titles, 400 for text) -->
         <link
             rel="preload"
-            href="/fonts/plex-mono/ibm-plex-mono-latin-200-normal.woff2"
+            href={plexLight}
             as="font"
             type="font/woff2"
             crossorigin="anonymous"
         />
         <link
             rel="preload"
-            href="/fonts/plex-mono/ibm-plex-mono-latin-400-normal.woff2"
+            href={plexRegular}
             as="font"
             type="font/woff2"
             crossorigin="anonymous"
