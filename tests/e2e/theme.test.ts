@@ -74,18 +74,24 @@ describe("dark/light theme system", () => {
     expect(await (await anon.get("/?hero=3")).text()).not.toContain("gh-v3");
   });
 
-  it("preloads the two Plex Mono weights painted first; Andes Neue is no longer preloaded", async () => {
+  it("preloads the two Plex Mono weights painted first, from fingerprinted immutable files", async () => {
     const html = await (await anon.get("/")).text();
+    const preloads = [...html.matchAll(/<link[^>]+rel="preload"[^>]*>/g)].map((m) => m[0]);
+    const fonts = preloads
+      .map((l) => /href="([^"]+\.woff2)"/.exec(l)?.[1])
+      .filter((h): h is string => Boolean(h));
+    expect(fonts).toHaveLength(2);
     for (const w of ["200", "400"]) {
-      expect(html).toContain(`/fonts/plex-mono/ibm-plex-mono-latin-${w}-normal.woff2`);
+      expect(fonts.some((h) => new RegExp(`^/_astro/ibm-plex-mono-latin-${w}-normal\\.[\\w-]+\\.woff2$`).test(h))).toBe(true);
     }
     expect(html).not.toContain('href="/fonts/AndesNeue-Black.woff2"');
     expect(html).not.toContain('href="/fonts/AndesNeue-Book.woff2"');
     expect(html).not.toContain("handjet");
     expect(html).not.toContain("silkscreen");
-    const font = await anon.get("/fonts/plex-mono/ibm-plex-mono-latin-200-normal.woff2");
+    const font = await anon.get(fonts[0]);
     expect(font.status).toBe(200);
     expect(font.headers.get("content-type")).toContain("font/woff2");
+    expect(font.headers.get("cache-control")).toContain("immutable");
     const fav = await anon.get("/favicon.svg");
     expect(fav.status).toBe(200);
   });
@@ -106,6 +112,10 @@ describe("dark/light theme system", () => {
     expect(css).toContain("--paper:#f2efe8");
     expect(css).toContain("--paper:#0b0d0c");
     expect(css).toContain("IBM Plex Mono");
+    // Cyrillic only joins the stack on Ukrainian pages; no 500 weight ships
+    expect(css).toContain('"IBM Plex Mono Cyrillic"');
+    expect(css).toMatch(/:lang\(uk\)/);
+    expect(css).not.toContain("-500-normal");
     expect(css).toContain(".ed-hero");
     expect(css).not.toContain("html[data-design=site]");
     expect(css).toContain(".font-display");

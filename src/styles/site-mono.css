@@ -3,28 +3,32 @@
    admin keeps the v8 base. Everything here overrides globals.css by scope,
    so the utility layer keeps working unchanged.
 
-   Language: one typeface (Plex Mono 200–500), hairline rules instead of
+   Language: one typeface (Plex Mono 200–400), hairline rules instead of
    boxes, no shadows, no blur, no radius. Scale carries the hierarchy, from
    13px labels up to a cropped 400px "fabio". The mosaic sphere is the one
    brand mark (logo, favicon, hero sunrise); emerald is spent on accents
    only. Dark = Mono Index / Nachtausgabe, light = Papier Mono. */
 
 /* ============================================================
-   Fonts — self-hosted IBM Plex Mono (SIL OFL 1.1, see /fonts/plex-mono)
+   Fonts — self-hosted IBM Plex Mono (SIL OFL 1.1, /fonts/plex-mono/OFL.txt)
+   Three weights: 200 (display), 300 (large text), 400 (text). The files
+   live in src/assets, so the build fingerprints them and they are served
+   from /_astro/ with a year-long immutable cache: a visitor downloads them
+   once. Cyrillic has its own family name and only joins the font stack on
+   Ukrainian pages (:lang(uk)); elsewhere the few Cyrillic glyphs (the
+   language picker) use the system monospace instead of pulling the
+   Cyrillic faces into every page.
    ============================================================ */
-@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 200; font-display: swap; src: url("/fonts/plex-mono/ibm-plex-mono-latin-200-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 300; font-display: swap; src: url("/fonts/plex-mono/ibm-plex-mono-latin-300-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/plex-mono/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fonts/plex-mono/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "IBM Plex Mono"; font-style: italic; font-weight: 300; font-display: swap; src: url("/fonts/plex-mono/ibm-plex-mono-latin-300-italic.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 200; font-display: swap; src: url("/fonts/plex-mono/ibm-plex-mono-latin-ext-200-normal.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 300; font-display: swap; src: url("/fonts/plex-mono/ibm-plex-mono-latin-ext-300-normal.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/plex-mono/ibm-plex-mono-latin-ext-400-normal.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fonts/plex-mono/ibm-plex-mono-latin-ext-500-normal.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 200; font-display: swap; src: url("/fonts/plex-mono/ibm-plex-mono-cyrillic-200-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
-@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 300; font-display: swap; src: url("/fonts/plex-mono/ibm-plex-mono-cyrillic-300-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
-@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/plex-mono/ibm-plex-mono-cyrillic-400-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
-@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fonts/plex-mono/ibm-plex-mono-cyrillic-500-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 200; font-display: swap; src: url("../assets/fonts/plex-mono/ibm-plex-mono-latin-200-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 300; font-display: swap; src: url("../assets/fonts/plex-mono/ibm-plex-mono-latin-300-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("../assets/fonts/plex-mono/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "IBM Plex Mono"; font-style: italic; font-weight: 300; font-display: swap; src: url("../assets/fonts/plex-mono/ibm-plex-mono-latin-300-italic.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 200; font-display: swap; src: url("../assets/fonts/plex-mono/ibm-plex-mono-latin-ext-200-normal.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 300; font-display: swap; src: url("../assets/fonts/plex-mono/ibm-plex-mono-latin-ext-300-normal.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("../assets/fonts/plex-mono/ibm-plex-mono-latin-ext-400-normal.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "IBM Plex Mono Cyrillic"; font-style: normal; font-weight: 200; font-display: swap; src: url("../assets/fonts/plex-mono/ibm-plex-mono-cyrillic-200-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "IBM Plex Mono Cyrillic"; font-style: normal; font-weight: 300; font-display: swap; src: url("../assets/fonts/plex-mono/ibm-plex-mono-cyrillic-300-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "IBM Plex Mono Cyrillic"; font-style: normal; font-weight: 400; font-display: swap; src: url("../assets/fonts/plex-mono/ibm-plex-mono-cyrillic-400-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
 
 /* ============================================================
    Tokens — light = Papier Mono, dark = Nachtausgabe
@@ -70,6 +74,9 @@ html[data-design="mono"] {
   --space-section: clamp(4rem, 9vw, 7rem);
   --space-cell: clamp(2rem, 4vw, 3.5rem);
 }
+html[data-design="mono"]:lang(uk) {
+  --mono: "IBM Plex Mono", "IBM Plex Mono Cyrillic", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
 
 html[data-design="mono"][data-theme="dark"] {
   color-scheme: dark;
@@ -114,11 +121,12 @@ html[data-design="mono"] body {
   -webkit-font-smoothing: antialiased;
 }
 /* globals.css pins .font-book to Andes Neue by name; route every family
-   utility to Plex Mono, and cap the weight at the shipped 500 */
+   utility to Plex Mono. The heaviest shipped weight is 400: emphasis comes
+   from size and colour, never from a faked bold. */
 html[data-design="mono"] :is(.font-book, .font-andesNeueLight, .font-andesNeueMedium, .font-display, .font-black, .font-sans) {
   font-family: var(--mono);
 }
-html[data-design="mono"] .font-black { font-weight: 500; }
+html[data-design="mono"] .font-black { font-weight: 400; }
 html[data-design="mono"] :is(h1, h2, h3, h4, h5, h6) {
   font-family: var(--mono);
   font-weight: 300;
@@ -160,7 +168,7 @@ html[data-design="mono"] .brand {
   align-items: center;
   gap: 0.7rem;
   font-size: 0.95rem;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: -0.02em;
   color: var(--ink);
   text-decoration: none;
@@ -364,7 +372,7 @@ html[data-design="mono"] .section-head::after { display: none; }
 html[data-design="mono"] .section-head .idx { color: var(--muted2); font-size: 0.8rem; }
 html[data-design="mono"] :is(.section-head, .list-head) :is(h2, h3) {
   font-size: 0.85rem !important;
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: 0.02em;
   text-transform: lowercase;
   color: var(--muted2);
