@@ -1,7 +1,6 @@
 import { defineConfig } from "astro/config";
 import node from "@astrojs/node";
 import { LOCALES, DEFAULT_LOCALE } from "./src/i18n/locales.js";
-import mailObfuscation from "astro-mail-obfuscation";
 import { MAX_REQUEST_BYTES } from "./src/lib/limits.js";
 
 export default defineConfig({
@@ -59,5 +58,4 @@ export default defineConfig({
     prefetchAll: true,
     defaultStrategy: "hover",
   },
-  integrations: [mailObfuscation()],
 });

@@ -3,6 +3,7 @@
 // directions are compared on identical content: nav, hero, project bento,
 // text section, contact form, component sheet, footer. All look comes from
 // the option's tokens + overrides; markup is identical across options.
+import Email from "../../Email.astro";
 import type { Project } from "../../../lib/db";
 import { getTranslations } from "../../../i18n/index";
 import GlassMini from "./GlassMini.astro";
@@ -231,7 +232,7 @@ const options = [
             <div class="g-footgrid">
                 <div>
                     <p class="g-label">{t.contactEMail}</p>
-                    <a href="mailto:fabio@fabio.sh" data-obfuscation="0" style="text-decoration:none">fabio@fabio.sh</a>
+                    <Email class="g-mail-link" />
                 </div>
                 <ul class="g-footlinks">
                     <li><a href="/mediakit">Mediakit</a></li>
@@ -323,3 +324,9 @@ const options = [
         });
     });
 </script>
+
+<style>
+    :global(.g-mail-link) {
+        text-decoration: none;
+    }
+</style>

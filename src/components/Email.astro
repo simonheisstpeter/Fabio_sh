@@ -1,0 +1,44 @@
+---
+// Spam-safe email link without any server-side HTML parsing.
+//
+// The address is written into the page reversed ("hs.oibaf@oibaf") and shown
+// the right way round by CSS (bidi override), so it reads correctly before any
+// script runs and no plain address sits in the HTML. A tiny script then
+// restores the real text and the mailto: link. Without JavaScript the link
+// leads to the contact page instead.
+//
+// Replaces astro-mail-obfuscation, whose middleware parsed every HTML
+// response with cheerio: ~30 MB more resident memory and a parse per request.
+import { getRelativeLocaleUrl } from "astro:i18n";
+
+interface Props {
+    address?: string;
+    class?: string;
+}
+const { address = "fabio@fabio.sh", class: cls }: Props = Astro.props;
+const reversed = [...address].reverse().join("");
+const fallback = getRelativeLocaleUrl(Astro.currentLocale ?? "de", "/contact");
+---
+
+<a href={fallback} class:list={["m-rev", cls]} data-mail>{reversed}</a>
+
+<style>
+    .m-rev {
+        unicode-bidi: bidi-override;
+        direction: rtl;
+    }
+</style>
+
+<script>
+    function revealMail() {
+        document.querySelectorAll<HTMLAnchorElement>("a[data-mail]").forEach((a) => {
+            const address = [...(a.textContent ?? "")].reverse().join("");
+            a.textContent = address;
+            a.href = `mailto:${address}`;
+            a.classList.remove("m-rev");
+            a.removeAttribute("data-mail");
+        });
+    }
+    revealMail();
+    document.addEventListener("astro:page-load", revealMail);
+</script>
