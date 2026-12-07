@@ -17,7 +17,7 @@ const { class: className = "", variant = "globe" } = Astro.props;
 ---
 
 <div class={`mosaic-globe ${className}`} data-globe={variant} aria-hidden="true">
-    <MosaicSphere preset="sun" class="mosaic-globe-still" eyes={variant === "eyes"} />
+    <MosaicSphere preset="sun" class="mosaic-globe-still" eyes={variant === "eyes"} gaps={variant === "eyes" ? 0 : 0.01} />
     <canvas class="mosaic-globe-gl"></canvas>
 </div>
 
