@@ -267,6 +267,26 @@ describe("CV helpers", () => {
     expect(text("en")).toBe("xyz");
   });
 
+  it("drops cached file data after a minute without requests", async () => {
+    const { lib, db } = await setup();
+    vi.useFakeTimers();
+    try {
+      db.prepare("INSERT INTO cv_files (lang, data, filename, size) VALUES ('de', ?, 'cv.pdf', 3)").run(Buffer.from("abc"));
+      const text = () => Buffer.from(lib.getCvFileData("de")!).toString();
+      expect(text()).toBe("abc");
+      db.prepare("UPDATE cv_files SET data = ? WHERE lang = 'de'").run(Buffer.from("xyz"));
+
+      vi.advanceTimersByTime(50_000);
+      expect(text()).toBe("abc"); // still cached, and this request restarts the minute
+      vi.advanceTimersByTime(50_000);
+      expect(text()).toBe("abc");
+      vi.advanceTimersByTime(61_000);
+      expect(text()).toBe("xyz"); // evicted, read fresh from the database
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("secret lookup is cached, and deletion is honoured once the cache entry is dropped", async () => {
     const { lib, db } = await setup();
     db.prepare("INSERT INTO cv_secrets (label, secret) VALUES ('l', 'open-sesame')").run();

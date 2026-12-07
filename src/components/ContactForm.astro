@@ -2,6 +2,7 @@
 import type { Translations } from "../i18n/index";
 import { CONTACT_LIMITS } from "../lib/contact-rules.js";
 import MiniMosaic from "./MiniMosaic.astro";
+import Email from "./Email.astro";
 
 interface Props {
     t: Translations;
@@ -108,7 +109,7 @@ const panelTiles = Array.from({ length: 40 }, (_, i) => {
     <div data-feedback role="status" aria-live="polite" class="hidden"></div>
 
     <div class="cf-foot">
-        <p>{t.contactSentenceDirect} <a href="mailto:fabio@fabio.sh">fabio@fabio.sh</a></p>
+        <p>{t.contactSentenceDirect} <Email /></p>
         <button type="submit" class="btn btn-solid cf-send">{t.contactButton} →</button>
     </div>
 </form>

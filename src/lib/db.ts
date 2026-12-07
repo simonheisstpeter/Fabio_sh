@@ -477,25 +477,37 @@ export function getCvFiles(): Record<CvLang, CvFileRow | null> {
   return map;
 }
 
-// PDF blobs are large — cache in process memory; invalidated on upload.
-const _cvDataCache = new Map<CvLang, Buffer>();
+// PDF blobs are large. A viewer fetches the file in quick bursts (the iframe,
+// then range or re-requests), so keep it in memory briefly and drop it once
+// nobody has asked for a minute: up to 10 MB per language would otherwise
+// stay resident for the life of the process. Invalidated on upload.
+const CV_CACHE_IDLE_MS = 60_000;
+const _cvDataCache = new Map<CvLang, { data: Buffer; timer: ReturnType<typeof setTimeout> }>();
+
+function evictCvLater(lang: CvLang, data: Buffer): Buffer {
+  const prev = _cvDataCache.get(lang);
+  if (prev) clearTimeout(prev.timer);
+  const timer = setTimeout(() => _cvDataCache.delete(lang), CV_CACHE_IDLE_MS);
+  timer.unref?.();
+  _cvDataCache.set(lang, { data, timer });
+  return data;
+}
 
 export function getCvFileData(lang: CvLang): Buffer | null {
   const cached = _cvDataCache.get(lang);
-  if (cached) return cached;
+  if (cached) return evictCvLater(lang, cached.data);
   const row = getDb().prepare("SELECT data FROM cv_files WHERE lang = ?").get(lang) as
     | { data: Buffer }
     | undefined;
-  if (row) {
-    _cvDataCache.set(lang, row.data);
-    return row.data;
-  }
-  return null;
+  return row ? evictCvLater(lang, row.data) : null;
 }
 
 export function invalidateCvCache(lang?: CvLang): void {
-  if (lang) _cvDataCache.delete(lang);
-  else _cvDataCache.clear();
+  for (const [key, entry] of _cvDataCache) {
+    if (lang && key !== lang) continue;
+    clearTimeout(entry.timer);
+    _cvDataCache.delete(key);
+  }
 }
 
 // ── CV secret helpers ──────────────────────────────────────────────────────

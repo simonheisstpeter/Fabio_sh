@@ -6,6 +6,7 @@
 import { getRelativeLocaleUrl } from "astro:i18n";
 import Layout from "../layouts/default.astro";
 import ContactForm from "../components/ContactForm.astro";
+import Email from "../components/Email.astro";
 import MosaicGlobe from "../components/MosaicGlobe.astro";
 import { getTranslations } from "../i18n/index";
 import { getAllProjects, type Project } from "../lib/db";
@@ -159,7 +160,7 @@ const postDate = post
         <!-- 03 letters + contact form -->
         <section id="contact" class="ed-letters scroll-mt-24" aria-labelledby="contact-heading">
             <h2 id="contact-heading" class="ed-label">{t.homeLetters}</h2>
-            <a href="mailto:fabio@fabio.sh" class="ed-mail" data-obfuscation="0">fabio@fabio.sh</a>
+            <Email class="ed-mail" />
             <div class="ed-form">
                 <ContactForm t={t} sent={sent} error={error} />
             </div>

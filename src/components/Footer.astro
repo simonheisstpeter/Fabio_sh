@@ -4,6 +4,7 @@ import { getRelativeLocaleUrl } from "astro:i18n";
 import { MU_SOCIAL_PROFILE_URL } from "../lib/atproto";
 import MosaicSphere from "./MosaicSphere.astro";
 import ScrollToTop from "./ScrollToTop.astro";
+import Email from "./Email.astro";
 
 interface Props {
     locale: string;
@@ -11,7 +12,6 @@ interface Props {
 }
 
 const { locale, t }: Props = Astro.props;
-const email = "fabio@fabio.sh";
 
 const footerLinks = [
     {
@@ -36,7 +36,7 @@ const footerLinks = [
 <footer class="site-foot select-none">
     <span class="site-foot-mark">
         <MosaicSphere />
-        <a href={`mailto:${email}`} data-obfuscation="0">{email}</a>
+        <Email />
     </span>
 
     <nav aria-label="Footer">
