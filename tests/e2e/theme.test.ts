@@ -86,6 +86,8 @@ describe("dark/light theme system", () => {
     const font = await anon.get("/fonts/plex-mono/ibm-plex-mono-latin-200-normal.woff2");
     expect(font.status).toBe(200);
     expect(font.headers.get("content-type")).toContain("font/woff2");
+    // shipped without TrueType hinting: ~9.4 KB instead of ~15 KB per weight
+    expect((await font.arrayBuffer()).byteLength).toBeLessThan(11_000);
     const fav = await anon.get("/favicon.svg");
     expect(fav.status).toBe(200);
   });
