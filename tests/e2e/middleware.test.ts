@@ -259,3 +259,45 @@ describe("CDN-only access (ORIGIN_SECRET)", () => {
     expect((await client.get("/robots.txt")).status).toBe(200);
   });
 });
+
+describe("CSP for scripts and images", () => {
+  it("allows inline scripts only by hash and blocks inline handlers", async () => {
+    const res = await anon.get("/");
+    const csp = res.headers.get("content-security-policy")!;
+    const scriptSrc = csp.split(";").map((d) => d.trim()).find((d) => d.startsWith("script-src "))!;
+    expect(scriptSrc).not.toContain("'unsafe-inline'");
+    expect(csp).toContain("script-src-attr 'none'");
+
+    // every inline <script> on the page is covered by a hash in the policy
+    const { createHash } = await import("node:crypto");
+    const html = await res.text();
+    const inline = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+    expect(inline.length).toBeGreaterThan(0);
+    for (const body of inline) {
+      const hash = `'sha256-${createHash("sha256").update(body, "utf8").digest("base64")}'`;
+      expect(scriptSrc, body.slice(0, 40)).toContain(hash);
+    }
+    expect(html).not.toMatch(/\son[a-z]+="/);
+  });
+
+  it("loads images from this site and Tidal covers only", async () => {
+    const csp = (await anon.get("/about")).headers.get("content-security-policy")!;
+    const imgSrc = csp.split(";").map((d) => d.trim()).find((d) => d.startsWith("img-src "))!;
+    expect(imgSrc).toBe("img-src 'self' data: https://resources.tidal.com");
+  });
+});
+
+describe("/api/db-restore", () => {
+  let restore: Server;
+  beforeAll(async () => {
+    restore = await startServer({ DB_IMPORT_TOKEN: "e2e-import-token-0123456789" });
+  });
+  afterAll(() => restore.stop());
+
+  it("rate-limits token guesses per client", async () => {
+    const attempt = () =>
+      fetch(`${restore.url}/api/db-restore`, { method: "POST", headers: { "x-import-token": "wrong-token-wrong-token-xx" } });
+    for (let i = 0; i < 5; i++) expect((await attempt()).status).toBe(401);
+    expect((await attempt()).status).toBe(429);
+  });
+});

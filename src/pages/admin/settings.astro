@@ -161,12 +161,7 @@ const deviceLabel = (t: string | null) =>
 </AdminLayout>
 
 <script>
-    // Destructive forms ask once before submitting
-    document.querySelectorAll<HTMLFormElement>("form[data-confirm]").forEach((form) => {
-        form.addEventListener("submit", (e) => {
-            if (!window.confirm(form.dataset.confirm ?? "Are you sure?")) e.preventDefault();
-        });
-    });
+    // Destructive forms (data-confirm) are confirmed by AdminLayout.
 
     // Register a new passkey (same server flow as the setup page)
     const btn = document.getElementById("add-passkey") as HTMLButtonElement | null;

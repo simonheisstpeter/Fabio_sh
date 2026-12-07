@@ -22,6 +22,14 @@ export default {
   contactErrMessage: "Message log must be 10–2000 characters.",
   contactErrRate: "Too many transmissions. Try again later.",
   contactSending: "Transmitting…",
+  contactSentenceHello: "hello there, fabio. i am",
+  contactSentenceReach: "and you can reach me by holo at",
+  contactSentenceAfter: ".",
+  contactSentenceAbout: "it concerns:",
+  contactSentenceName: "your name",
+  contactSentenceEmail: "your holo address",
+  contactSentenceMessage: "…speak. a sentence is enough, young one.",
+  contactSentenceDirect: "rather send a direct transmission?",
 
   website: "Starbase Interface",
   comingSoon: "Additional systems initializing...",
@@ -56,6 +64,16 @@ export default {
   scrollTop: "Return to Top",
 
   projectsTeaser: "A record of active missions.",
+
+  // v9 index (Nachtausgabe)
+  homeLeadLabel: "opening crawl",
+  homeLead: "Digital media, web infrastructure, software –",
+  homeLeadAccent: "from the first idea to the star cruiser.",
+  homeArchive: "holocron",
+  homeTotal: "complete saga",
+  homeLetters: "transmissions",
+  homeLatestPost: "latest holonet post",
+  homeActive: "in progress",
 
   searchPlaceholder: "Scan the archive...",
   filterAll: "All",

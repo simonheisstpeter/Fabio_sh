@@ -1,0 +1,66 @@
+---
+// The v9 sphere as a turning globe (src/lib/globe.ts, plain WebGL). The SVG
+// sphere underneath is the real content: it shows without JavaScript, without
+// WebGL and with reduced motion, and the canvas only fades in over it once the
+// first frame has been drawn. Purely decorative, hidden from assistive tech.
+// Put data-globe-host on an ancestor to limit the pointer tracking to it;
+// otherwise the whole page counts.
+import MosaicSphere from "./MosaicSphere.astro";
+
+interface Props {
+    class?: string;
+    /** "globe": turning continents; "eyes": the sphere character, eyes only. */
+    variant?: "globe" | "eyes";
+}
+
+const { class: className = "", variant = "globe" } = Astro.props;
+---
+
+<div class={`mosaic-globe ${className}`} data-globe={variant} aria-hidden="true">
+    <MosaicSphere preset="sun" class="mosaic-globe-still" eyes={variant === "eyes"} gaps={variant === "eyes" ? 0 : 0.01} />
+    <canvas class="mosaic-globe-gl"></canvas>
+</div>
+
+<script>
+    import { mountGlobes } from "../lib/globe";
+
+    // View transitions keep this module alive across pages, so mount on every
+    // page load and tear down before the next swap.
+    let cleanup = () => {};
+    document.addEventListener("astro:page-load", () => {
+        cleanup();
+        cleanup = mountGlobes();
+    });
+    document.addEventListener("astro:before-swap", () => {
+        cleanup();
+        cleanup = () => {};
+    });
+</script>
+
+<style>
+    .mosaic-globe {
+        position: relative;
+        aspect-ratio: 1;
+    }
+    .mosaic-globe > :global(svg),
+    .mosaic-globe canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+    }
+    .mosaic-globe canvas {
+        opacity: 0;
+        transition: opacity 0.6s ease;
+    }
+    .mosaic-globe :global(.mosaic-globe-still) {
+        transition: opacity 0.6s ease;
+    }
+    .mosaic-globe[data-live] canvas {
+        opacity: 1;
+    }
+    .mosaic-globe[data-live] :global(.mosaic-globe-still) {
+        opacity: 0;
+    }
+</style>

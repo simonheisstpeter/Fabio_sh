@@ -23,6 +23,14 @@ export default {
   contactErrMessage: "Encoded data must be 10–2000 characters.",
   contactErrRate: "Uplink limit reached. Retry after cooldown.",
   contactSending: "Transmitting to mission control…",
+  contactSentenceHello: "Fabio, this is",
+  contactSentenceReach: "and my comms channel is",
+  contactSentenceAfter: ". Over.",
+  contactSentenceAbout: "Mission brief:",
+  contactSentenceName: "callsign",
+  contactSentenceEmail: "comms channel",
+  contactSentenceMessage: "…describe the mission. One line is enough.",
+  contactSentenceDirect: "Prefer a direct line?",
 
   website: "Global Network Node",
   comingSoon: "Research in progress...",
@@ -57,6 +65,16 @@ export default {
   scrollTop: "Ascend to Zenith",
 
   projectsTeaser: "Mission overview: active trajectories.",
+
+  // v9 index (Nachtausgabe)
+  homeLeadLabel: "mission brief",
+  homeLead: "Digital media, web infrastructure, software –",
+  homeLeadAccent: "from concept to ground station.",
+  homeArchive: "mission archive",
+  homeTotal: "total missions",
+  homeLetters: "comms",
+  homeLatestPost: "last telemetry",
+  homeActive: "in flight",
 
   searchPlaceholder: "Search mission manifest...",
   filterAll: "All",

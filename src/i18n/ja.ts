@@ -22,6 +22,14 @@ export default {
   contactErrMessage: "メッセージは10〜2000文字で入力してください。",
   contactErrRate: "送信回数が多すぎます。しばらくしてからもう一度お試しください。",
   contactSending: "送信中…",
+  contactSentenceHello: "こんにちは、fabioさん。私の名前は",
+  contactSentenceReach: "です。連絡先は",
+  contactSentenceAfter: "です。",
+  contactSentenceAbout: "ご用件：",
+  contactSentenceName: "お名前",
+  contactSentenceEmail: "メールアドレス",
+  contactSentenceMessage: "…一文で十分です。",
+  contactSentenceDirect: "直接メールしますか？",
 
   website: "ウェブサイト",
   comingSoon: "もうすぐ公開...",
@@ -56,6 +64,16 @@ export default {
   scrollTop: "トップへ戻る",
 
   projectsTeaser: "現在のプロジェクトをご覧ください。",
+
+  // v9 index (Nachtausgabe)
+  homeLeadLabel: "社説",
+  homeLead: "デジタルメディア、Webインフラ、ソフトウェア –",
+  homeLeadAccent: "アイデアからサーバーまで。",
+  homeArchive: "アーカイブ",
+  homeTotal: "全作品",
+  homeLetters: "お便り",
+  homeLatestPost: "最新の投稿",
+  homeActive: "進行中",
 
   searchPlaceholder: "プロジェクトを検索...",
   filterAll: "すべて",

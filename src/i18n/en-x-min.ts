@@ -22,6 +22,14 @@ export default {
   contactErrMessage: "Msg: 10–2000 chars.",
   contactErrRate: "Too many. Retry later.",
   contactSending: "Sending…",
+  contactSentenceHello: "hi, i'm",
+  contactSentenceReach: "at",
+  contactSentenceAfter: ".",
+  contactSentenceAbout: "re:",
+  contactSentenceName: "name",
+  contactSentenceEmail: "email",
+  contactSentenceMessage: "…",
+  contactSentenceDirect: "direct?",
 
   website: "Web",
   comingSoon: "Soon...",
@@ -53,6 +61,16 @@ export default {
   scrollTop: "Top",
 
   projectsTeaser: "Some current work.",
+
+  // v9 index (Nachtausgabe)
+  homeLeadLabel: "lead",
+  homeLead: "media, infra, code –",
+  homeLeadAccent: "idea to server.",
+  homeArchive: "archive",
+  homeTotal: "total",
+  homeLetters: "mail",
+  homeLatestPost: "post",
+  homeActive: "live",
 
   searchPlaceholder: "Search...",
   filterAll: "All",

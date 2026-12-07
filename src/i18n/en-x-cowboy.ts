@@ -23,6 +23,14 @@ export default {
   contactErrMessage: "Yer yarn’s gotta run 10 to 2000 characters, pardner.",
   contactErrRate: "Whoa there, slow yer horses! Too many yarns. Try again later.",
   contactSending: "Ridin’ off with yer message…",
+  contactSentenceHello: "howdy fabio, folks call me",
+  contactSentenceReach: "and you can wire me at",
+  contactSentenceAfter: ".",
+  contactSentenceAbout: "here's the deal:",
+  contactSentenceName: "your name, partner",
+  contactSentenceEmail: "your email",
+  contactSentenceMessage: "…spit it out. one sentence'll do.",
+  contactSentenceDirect: "rather send a telegram?",
 
   website: "The Digital Ranch",
   comingSoon: "Still in the saddle...",
@@ -57,6 +65,16 @@ export default {
   scrollTop: "Back to the Peak",
 
   projectsTeaser: "A glimpse at what I'm workin' on.",
+
+  // v9 index (Nachtausgabe)
+  homeLeadLabel: "front page",
+  homeLead: "Digital media, web fences, software –",
+  homeLeadAccent: "from the first idea to the ranch server.",
+  homeArchive: "the old trail",
+  homeTotal: "whole herd",
+  homeLetters: "mail sack",
+  homeLatestPost: "latest holler",
+  homeActive: "ridin'",
 
   searchPlaceholder: "Search the ranch...",
   filterAll: "All",

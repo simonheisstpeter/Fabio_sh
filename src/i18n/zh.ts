@@ -23,6 +23,14 @@ export default {
   contactErrMessage: "留言长度必须在 10 到 2000 个字符之间。",
   contactErrRate: "消息过多，请稍后再试。",
   contactSending: "发送中…",
+  contactSentenceHello: "你好 fabio，我叫",
+  contactSentenceReach: "，你可以通过",
+  contactSentenceAfter: "联系我。",
+  contactSentenceAbout: "关于：",
+  contactSentenceName: "你的名字",
+  contactSentenceEmail: "你的邮箱",
+  contactSentenceMessage: "…说说看。一句话就够了。",
+  contactSentenceDirect: "想直接写信？",
 
   website: "网站",
   comingSoon: "更多即将推出……",
@@ -55,6 +63,16 @@ export default {
   scrollTop: "返回顶部",
 
   projectsTeaser: "我当前项目的精选概览。",
+
+  // v9 index (Nachtausgabe)
+  homeLeadLabel: "社论",
+  homeLead: "数字媒体、网络基础设施、软件 –",
+  homeLeadAccent: "从构想到服务器。",
+  homeArchive: "档案",
+  homeTotal: "全部作品",
+  homeLetters: "来信",
+  homeLatestPost: "最新动态",
+  homeActive: "进行中",
 
   searchPlaceholder: "搜索项目...",
   filterAll: "全部",

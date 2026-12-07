@@ -22,6 +22,14 @@ export default {
   contactErrMessage: "Ditt meddelande måste vara mellan 10 och 2000 tecken.",
   contactErrRate: "För många meddelanden. Försök igen senare.",
   contactSending: "Skickar…",
+  contactSentenceHello: "hej fabio, jag heter",
+  contactSentenceReach: "och du når mig på",
+  contactSentenceAfter: ".",
+  contactSentenceAbout: "det gäller:",
+  contactSentenceName: "ditt namn",
+  contactSentenceEmail: "din e-post",
+  contactSentenceMessage: "…berätta. en mening räcker, två är finare.",
+  contactSentenceDirect: "hellre direkt?",
 
   website: "Webbplats",
   comingSoon: "Mer kommer snart...",
@@ -56,6 +64,16 @@ export default {
   scrollTop: "Scrolla till toppen",
 
   projectsTeaser: "En inblick i mina nuvarande projekt.",
+
+  // v9 index (Nachtausgabe)
+  homeLeadLabel: "ledare",
+  homeLead: "Digitala medier, webbinfrastruktur, mjukvara –",
+  homeLeadAccent: "från idé till server.",
+  homeArchive: "arkiv",
+  homeTotal: "samlade verk",
+  homeLetters: "brev",
+  homeLatestPost: "senaste inlägget",
+  homeActive: "pågående",
 
   searchPlaceholder: "Sök projekt...",
   filterAll: "Alla",

@@ -22,6 +22,14 @@ export default {
   contactErrMessage: "Повідомлення має містити від 10 до 2000 символів.",
   contactErrRate: "Забагато повідомлень. Будь ласка, спробуйте пізніше.",
   contactSending: "Надсилання…",
+  contactSentenceHello: "привіт, fabio, мене звати",
+  contactSentenceReach: "і зі мною можна зв'язатися за адресою",
+  contactSentenceAfter: ".",
+  contactSentenceAbout: "йдеться про:",
+  contactSentenceName: "твоє ім'я",
+  contactSentenceEmail: "твій e-mail",
+  contactSentenceMessage: "…розкажи. одного речення досить, два — ще краще.",
+  contactSentenceDirect: "краще напряму?",
 
   website: "Вебсайт",
   comingSoon: "Незабаром більше…",
@@ -55,6 +63,16 @@ export default {
   scrollTop: "Прокрутити вгору",
 
   projectsTeaser: "Погляньте на мої поточні проєкти.",
+
+  // v9 index (Nachtausgabe)
+  homeLeadLabel: "передовиця",
+  homeLead: "Цифрові медіа, вебінфраструктура, програмне забезпечення –",
+  homeLeadAccent: "від ідеї до сервера.",
+  homeArchive: "архів",
+  homeTotal: "усі роботи",
+  homeLetters: "листи",
+  homeLatestPost: "останній допис",
+  homeActive: "триває",
 
   searchPlaceholder: "Пошук проєктів...",
   filterAll: "Усі",

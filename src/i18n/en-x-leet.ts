@@ -22,6 +22,14 @@ export default {
   contactErrMessage: "Y0ur m3554g3 mu57 b3 10–2000 ch4r5.",
   contactErrRate: "700 m4ny m3554g35. 7ry 4g41n l473r.",
   contactSending: "53nd1ng…",
+  contactSentenceHello: "h1 f4b10, 1'm",
+  contactSentenceReach: "4nd u c4n r34ch m3 47",
+  contactSentenceAfter: ".",
+  contactSentenceAbout: "17'5 4b0u7:",
+  contactSentenceName: "y0ur n4m3",
+  contactSentenceEmail: "y0ur 3m41l",
+  contactSentenceMessage: "…73ll m3.",
+  contactSentenceDirect: "d1r3c7?",
 
   website: "W3b5173",
   comingSoon: "M0r3 c0m1ng 500n...",
@@ -55,6 +63,16 @@ export default {
   scrollTop: "5cr011 70 70p",
 
   projectsTeaser: "4 5n34k p33k 47 my curr3n7 w0rk.",
+
+  // v9 index (Nachtausgabe)
+  homeLeadLabel: "3d170r14l",
+  homeLead: "d1g174l m3d14, w3b 1nfr4, 50f7w4r3 –",
+  homeLeadAccent: "fr0m 1d34 70 53rv3r.",
+  homeArchive: "4rch1v3",
+  homeTotal: "4ll w0rk",
+  homeLetters: "l3773r5",
+  homeLatestPost: "l4735t p057",
+  homeActive: "4c71v3",
 
   searchPlaceholder: "534rch pr0j3c75...",
   filterAll: "4ll",

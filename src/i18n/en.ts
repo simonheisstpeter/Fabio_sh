@@ -22,6 +22,14 @@ export default {
   contactErrMessage: "Your message must be between 10 and 2000 characters.",
   contactErrRate: "Too many messages. Please try again later.",
   contactSending: "Sending…",
+  contactSentenceHello: "hi fabio, my name is",
+  contactSentenceReach: "and you can reach me at",
+  contactSentenceAfter: ".",
+  contactSentenceAbout: "it's about:",
+  contactSentenceName: "your name",
+  contactSentenceEmail: "your email",
+  contactSentenceMessage: "…tell me. one sentence is enough, two are nicer.",
+  contactSentenceDirect: "rather write directly?",
 
   website: "Website",
   comingSoon: "more coming soon...",
@@ -56,6 +64,16 @@ export default {
   scrollTop: "Scroll to top",
 
   projectsTeaser: "A look at some of my current work.",
+
+  // v9 index (Nachtausgabe)
+  homeLeadLabel: "editorial",
+  homeLead: "Digital media, web infrastructure, software –",
+  homeLeadAccent: "from the idea to the server.",
+  homeArchive: "archive",
+  homeTotal: "complete works",
+  homeLetters: "letters",
+  homeLatestPost: "latest post",
+  homeActive: "active",
 
   searchPlaceholder: "Search projects...",
   filterAll: "All",

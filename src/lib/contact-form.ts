@@ -5,8 +5,8 @@ type Field = (typeof CONTACT_FIELDS)[number];
 const isField = (value: unknown): value is Field =>
   typeof value === "string" && (CONTACT_FIELDS as readonly string[]).includes(value);
 
-const FEEDBACK_ERROR =
-  "mt-6 rounded-xl border border-red-500/30 bg-red-500/10 px-6 py-4 text-red-400 block";
+// Styled per design layer (see .form-feedback / .form-done in the CSS).
+const FEEDBACK_ERROR = "form-feedback";
 
 /**
  * Progressive enhancement for the contact form.
@@ -110,12 +110,7 @@ export function initContactForm(form: HTMLFormElement): void {
   }
 
   function succeed() {
-    form.innerHTML = `<div class="flex flex-col items-center justify-center py-12 text-center">
-      <div class="h-16 w-16 bg-emerald-500/20 text-emerald-500 rounded-full flex items-center justify-center mb-6">
-        <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-      </div>
-      <p data-success class="text-emerald-400 text-2xl font-andesNeueMedium"></p>
-    </div>`;
+    form.innerHTML = `<div class="form-done" role="status"><span class="dot" aria-hidden="true"></span><p data-success></p></div>`;
     // textContent, not interpolation: the message is data, never markup.
     form.querySelector("[data-success]")!.textContent = text.success;
   }

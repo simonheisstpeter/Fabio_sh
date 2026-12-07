@@ -22,6 +22,14 @@ export default {
   contactErrMessage: "Sua mensagem deve ter entre 10 e 2000 caracteres.",
   contactErrRate: "Muitas mensagens. Por favor, tente novamente mais tarde.",
   contactSending: "Enviando…",
+  contactSentenceHello: "olá fabio, meu nome é",
+  contactSentenceReach: "e você me encontra em",
+  contactSentenceAfter: ".",
+  contactSentenceAbout: "é sobre:",
+  contactSentenceName: "seu nome",
+  contactSentenceEmail: "seu e-mail",
+  contactSentenceMessage: "…conta. uma frase basta, duas são ainda melhor.",
+  contactSentenceDirect: "prefere escrever direto?",
 
   website: "Site",
   comingSoon: "Em breve...",
@@ -56,6 +64,16 @@ export default {
   scrollTop: "Voltar ao topo",
 
   projectsTeaser: "Uma seleção dos meus projetos atuais.",
+
+  // v9 index (Nachtausgabe)
+  homeLeadLabel: "editorial",
+  homeLead: "Mídia digital, infraestrutura web, software –",
+  homeLeadAccent: "da ideia ao servidor.",
+  homeArchive: "arquivo",
+  homeTotal: "obra completa",
+  homeLetters: "cartas",
+  homeLatestPost: "última publicação",
+  homeActive: "em curso",
 
   searchPlaceholder: "Pesquisar projetos...",
   filterAll: "Todos",

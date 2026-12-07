@@ -22,6 +22,14 @@ export default {
   contactErrMessage: "Via mesaĝo devas havi 10 ĝis 2000 signojn.",
   contactErrRate: "Tro da mesaĝoj. Bonvolu reprovi poste.",
   contactSending: "Sendante…",
+  contactSentenceHello: "saluton fabio, mi nomiĝas",
+  contactSentenceReach: "kaj vi atingas min ĉe",
+  contactSentenceAfter: ".",
+  contactSentenceAbout: "temas pri:",
+  contactSentenceName: "via nomo",
+  contactSentenceEmail: "via retpoŝto",
+  contactSentenceMessage: "…rakontu. unu frazo sufiĉas, du estas pli belaj.",
+  contactSentenceDirect: "prefere rekte?",
 
   website: "Retejo",
   comingSoon: "Pli baldaŭ venos...",
@@ -56,6 +64,16 @@ export default {
   scrollTop: "Rulumi supren",
 
   projectsTeaser: "Rigardu miajn nunajn projektojn.",
+
+  // v9 index (Nachtausgabe)
+  homeLeadLabel: "ĉefartikolo",
+  homeLead: "Ciferecaj medioj, retinfrastrukturo, programaro –",
+  homeLeadAccent: "de la ideo ĝis la servilo.",
+  homeArchive: "arkivo",
+  homeTotal: "tuta verkaro",
+  homeLetters: "leteroj",
+  homeLatestPost: "lasta afiŝo",
+  homeActive: "aktiva",
 
   searchPlaceholder: "Serĉi projektojn...",
   filterAll: "Ĉiuj",

@@ -309,6 +309,30 @@ describe("projects", () => {
     expect(children("demo-proj").tr[0].description).toBe("Hallo Welt");
   });
 
+  it("puts the chosen projects into the home page slots, one project per slot", async () => {
+    await create({ id: "slot-a", title: "Slot Alpha", published: "1", featured: "1" });
+    await create({ id: "slot-b", title: "Slot Beta", published: "1", featured: "2" });
+    let home = await (await anon.get("/")).text();
+    expect(home).toMatch(/<span class="ed-title"[^>]*>Slot Alpha<\/span>/);
+    expect(home).toMatch(/<span class="ed-big-word"[^>]*>Slot Beta<\/span>/);
+
+    // taking slot 1 frees it on the other project
+    await put("slot-b", { title: "Slot Beta", published: "1", featured: "1" });
+    expect(s.sql("SELECT id, featured FROM projects WHERE id LIKE 'slot-%' ORDER BY id")).toEqual([
+      { id: "slot-a", featured: 0 },
+      { id: "slot-b", featured: 1 },
+    ]);
+    home = await (await anon.get("/")).text();
+    expect(home).toMatch(/<span class="ed-title"[^>]*>Slot Beta<\/span>/);
+
+    // unpublished projects never reach the home page, even in a slot
+    await put("slot-b", { title: "Slot Beta", featured: "1" });
+    home = await (await anon.get("/")).text();
+    expect(home).not.toContain("Slot Beta");
+    await admin.form("/api/admin/projects/slot-a", { _method: "DELETE" });
+    await admin.form("/api/admin/projects/slot-b", { _method: "DELETE" });
+  });
+
   it("updates replace translations and categories wholesale", async () => {
     const res = await put("demo-proj", { title: "Renamed", categories: "Only", desc_es: "Hola", finished: "1" });
     expect(res.status).toBe(302);

@@ -1,5 +1,6 @@
-import { parseLanguages, type ProjectInput } from "./db";
+import { parseLanguages, toFeaturedSlot, type ProjectInput } from "./db";
 import { LOCALES } from "../i18n/locales.js";
+import { safeHttpUrl, safeLocalPath } from "./safe-url";
 
 /**
  * Single source of truth for turning the admin project form into a row.
@@ -29,7 +30,22 @@ export function projectFromForm(form: FormData, id: string): ProjectInput {
     image: String(form.get("image") ?? ""),
     url: String(form.get("url") ?? ""),
     languages: parseLanguages(String(form.get("languages") ?? "")),
+    featured: toFeaturedSlot(form.get("featured")),
   };
+}
+
+/**
+ * Rejects links and images the site would refuse to render: the url must be
+ * an http(s) address, the image a path on this site (the CSP only loads
+ * images from the same origin). Returns the input with both trimmed, or an
+ * error message for the admin.
+ */
+export function validateProjectLinks(input: ProjectInput): { input: ProjectInput } | { error: string } {
+  const url = input.url.trim();
+  if (url && !safeHttpUrl(url)) return { error: "url must be an http(s) address" };
+  const image = input.image.trim();
+  if (image && !safeLocalPath(image)) return { error: "image must be a path on this site, e.g. /project.png" };
+  return { input: { ...input, url, image } };
 }
 
 /** `my Project ` -> `my-project` */

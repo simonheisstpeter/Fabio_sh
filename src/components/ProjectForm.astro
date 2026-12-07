@@ -22,6 +22,19 @@ const field =
   'w-full bg-surface border border-gray-700 rounded text-gray-50 px-3 py-2 text-sm outline-none focus:border-ink transition-colors';
 const label = 'block text-xs text-gray-400 mb-1';
 
+// Which home page slot this project takes (taking one frees it elsewhere)
+const SLOTS = [
+  [0, 'Not featured'],
+  [1, 'Main card'],
+  [2, 'Second card'],
+] as const;
+const slot = project?.featured ?? 0;
+const slotHolders = new Map(
+  getAllProjects()
+    .filter((p) => p.featured && p.id !== project?.id)
+    .map((p) => [p.featured, p.title]),
+);
+
 const FLAGS = [
   ['published', 'Published'],
   ['finished', 'Finished'],
@@ -118,6 +131,22 @@ const FLAGS = [
       </label>
     ))}
   </div>
+
+  <fieldset class="mb-6 border border-gray-700 px-4 py-3">
+    <legend class="text-xs text-gray-400 px-1">Home page</legend>
+    <div class="flex flex-wrap gap-x-6 gap-y-2">
+      {SLOTS.map(([value, text]) => (
+        <label class="flex items-center gap-2 cursor-pointer text-sm text-gray-200">
+          <input type="radio" name="featured" value={value} checked={slot === value} class="accent-ink" />
+          {text}
+          {value !== 0 && slotHolders.has(value) && (
+            <span class="text-xs text-gray-500">(now: {slotHolders.get(value)})</span>
+          )}
+        </label>
+      ))}
+    </div>
+    <p class="text-xs text-gray-500 mt-2 mb-0">Only published projects show on the home page. Empty slots are filled automatically with current projects.</p>
+  </fieldset>
 
   <div class="flex gap-3">
     <button type="submit" class="btn-ink px-6 py-2 border-0 cursor-pointer text-sm font-medium hover:bg-ink hover:text-paper transition-colors">

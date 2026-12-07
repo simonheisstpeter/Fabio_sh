@@ -269,7 +269,7 @@ describe("submitting", () => {
       submit();
       await flush();
       expect(feedback().textContent).toBe(TEXTS.rate);
-      expect(feedback().className).toContain("text-red-400");
+      expect(feedback().className).toBe("form-feedback");
       expect(button().disabled).toBe(false);
       expect(button().innerHTML).toBe(BUTTON_LABEL);
     });

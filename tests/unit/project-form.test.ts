@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { projectFromForm, slugify } from "../../src/lib/project-form";
+import { projectFromForm, slugify, validateProjectLinks } from "../../src/lib/project-form";
 import { parseLanguages } from "../../src/lib/db";
 
 function form(fields: Record<string, string>) {
@@ -45,6 +45,14 @@ describe("projectFromForm", () => {
     });
   });
 
+  it("reads the home page slot and ignores unknown values", () => {
+    expect(projectFromForm(form({ title: "t", featured: "1" }), "id").featured).toBe(1);
+    expect(projectFromForm(form({ title: "t", featured: "2" }), "id").featured).toBe(2);
+    expect(projectFromForm(form({ title: "t", featured: "0" }), "id").featured).toBe(0);
+    expect(projectFromForm(form({ title: "t", featured: "9" }), "id").featured).toBe(0);
+    expect(projectFromForm(form({ title: "t" }), "id").featured).toBe(0);
+  });
+
   it("keeps descriptions only for real locales and drops blank ones", () => {
     const input = projectFromForm(
       form({ title: "t", desc_de: "Hallo", desc_en: "   ", desc_xx: "unknown locale" }),
@@ -60,5 +68,28 @@ describe("projectFromForm", () => {
     );
     expect(input.categories).toEqual(["Web", "AI"]);
     expect(input.languages).toEqual([{ flag: "🇩🇪", lang: "German" }]);
+  });
+});
+
+describe("validateProjectLinks", () => {
+  const input = (url: string, image: string) =>
+    projectFromForm(form({ title: "T", url, image }), "t");
+
+  it("keeps a valid url and a same-origin image path, trimmed", () => {
+    const r = validateProjectLinks(input(" https://fabio.sh ", " /meta_pic.png "));
+    expect(r).toEqual({ input: expect.objectContaining({ url: "https://fabio.sh", image: "/meta_pic.png" }) });
+  });
+
+  it("allows both fields to stay empty", () => {
+    expect(validateProjectLinks(input("", ""))).toEqual({ input: expect.objectContaining({ url: "", image: "" }) });
+  });
+
+  it("refuses script urls and images from other hosts", () => {
+    expect(validateProjectLinks(input("javascript:alert(1)", ""))).toEqual({ error: "url must be an http(s) address" });
+    for (const image of ["https://cdn.example/x.png", "//evil.example/x.png", "javascript:alert(1)"]) {
+      expect(validateProjectLinks(input("", image)), image).toEqual({
+        error: "image must be a path on this site, e.g. /project.png",
+      });
+    }
   });
 });

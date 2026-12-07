@@ -22,6 +22,14 @@ export default {
   contactErrMessage: "Message input must be between 10 and 2000 characters to ensure alignment.",
   contactErrRate: "Message volume limit reached. Please circle back later.",
   contactSending: "Synergizing…",
+  contactSentenceHello: "Hi Fabio, my name is",
+  contactSentenceReach: "and the best way to reach me is",
+  contactSentenceAfter: ".",
+  contactSentenceAbout: "I'd like to align on:",
+  contactSentenceName: "your name",
+  contactSentenceEmail: "your work email",
+  contactSentenceMessage: "…share the key deliverables.",
+  contactSentenceDirect: "Prefer a direct touchpoint?",
 
   website: "Web Presence",
   comingSoon: "Additional content in pipeline...",
@@ -56,6 +64,16 @@ export default {
   scrollTop: "Return to Top",
 
   projectsTeaser: "A curated selection of active initiatives.",
+
+  // v9 index (Nachtausgabe)
+  homeLeadLabel: "thought leadership",
+  homeLead: "End-to-end digital media, web infrastructure and software solutions –",
+  homeLeadAccent: "from ideation to deployment.",
+  homeArchive: "legacy portfolio",
+  homeTotal: "total impact",
+  homeLetters: "inbound",
+  homeLatestPost: "latest update",
+  homeActive: "in flight",
 
   searchPlaceholder: "Search initiatives...",
   filterAll: "All",

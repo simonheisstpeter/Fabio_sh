@@ -5,6 +5,7 @@ import { validateSession } from "./lib/admin-auth";
 import { LOCALES } from "./i18n/locales.js";
 import { jsonError } from "./lib/response";
 import { MAX_REQUEST_BYTES } from "./lib/limits.js";
+import { INLINE_SCRIPT_HASHES } from "./lib/inline-scripts";
 
 const PUBLIC_ADMIN_PATHS = ["/admin/login", "/admin/register"];
 
@@ -79,13 +80,25 @@ function isCacheablePage(pathname: string): boolean {
   return CACHEABLE_PAGES.has(path.length > 1 ? path.replace(/\/$/, "") : path);
 }
 
+/**
+ * Inline scripts are allowed by hash only (see src/lib/inline-scripts.ts), so
+ * an injected <script> or javascript: URL is refused. The dev server keeps
+ * 'unsafe-inline' because Vite and the dev toolbar inject their own scripts.
+ * Images: same origin, data: (inline SVG icons) and Tidal album covers
+ * (/about); feed images are proxied through /api/blob.
+ */
+const SCRIPT_SRC = import.meta.env.DEV
+  ? "script-src 'self' 'unsafe-inline' https://analytics.diedigitale.at"
+  : `script-src 'self' ${INLINE_SCRIPT_HASHES.join(" ")} https://analytics.diedigitale.at`;
+
 function buildCSP(frameAncestors: "'none'" | "'self'") {
   return [
     "default-src 'self'",
-    "script-src 'self' 'unsafe-inline' https://analytics.diedigitale.at",
+    SCRIPT_SRC,
+    "script-src-attr 'none'",
     "style-src 'self' 'unsafe-inline'",
     "font-src 'self' data:",
-    "img-src 'self' data: https://images.unsplash.com https://*.googleusercontent.com",
+    "img-src 'self' data: https://resources.tidal.com",
     "connect-src 'self' https://analytics.diedigitale.at",
     "frame-src 'self'",
     `frame-ancestors ${frameAncestors}`,
