@@ -9,7 +9,7 @@ import ContactForm from "../components/ContactForm.astro";
 import Email from "../components/Email.astro";
 import MosaicGlobe from "../components/MosaicGlobe.astro";
 import { getTranslations } from "../i18n/index";
-import { getAllProjects, type Project } from "../lib/db";
+import { ARCHIVE_SLOTS, getAllProjects, LEAD_SLOT, type Project } from "../lib/db";
 import { getLastPlayed } from "../lib/tidal";
 import { getSocialFeed } from "../lib/atproto";
 import { safeHttpUrl } from "../lib/safe-url";
@@ -25,12 +25,20 @@ const error = Astro.url.searchParams.get("error") === "1";
 
 const all = getAllProjects();
 const current = all.filter((p) => p.published && !p.finished);
-// The two project cards: whatever the admin put into each slot (published
-// only), else filled from current projects as before.
+// Spots the admin filled on /admin/home (published projects only). Empty
+// spots are filled automatically, never with a project shown elsewhere.
 const inSlot = (slot: number) => all.find((p) => p.published && p.featured === slot);
-const featured = inSlot(1) ?? current.find((p) => p.image && p !== inSlot(2)) ?? current.find((p) => p !== inSlot(2));
-const second = inSlot(2) ?? current.find((p) => p !== featured);
-const archive = all.filter((p) => p.finished && p.online).slice(0, 4);
+const shown = new Set(all.filter((p) => p.published && p.featured).map((p) => p.id));
+const pick = (pool: Project[], prefer: (p: Project) => boolean = () => true) => {
+    const p = pool.find((q) => !shown.has(q.id) && prefer(q)) ?? pool.find((q) => !shown.has(q.id));
+    if (p) shown.add(p.id);
+    return p;
+};
+const lead = inSlot(LEAD_SLOT);
+const featured = inSlot(1) ?? pick(current, (p) => Boolean(p.image));
+const second = inSlot(2) ?? pick(current);
+const archivePool = all.filter((p) => p.finished && p.online);
+const archive = ARCHIVE_SLOTS.map((slot) => inSlot(slot) ?? pick(archivePool)).filter((p): p is Project => Boolean(p));
 
 // Both lookups have their own timeouts and caches (shared with /about and
 // /social), so the home page never blocks longer than one of them.
@@ -69,11 +77,26 @@ const postDate = post
 
         <!-- 01 lead / featured / second -->
         <div class="ed-row">
-            <section class="ed-cell w2 ed-spread" aria-labelledby="lead-label">
-                <h2 id="lead-label" class="ed-label">{t.homeLeadLabel}</h2>
-                <p class="ed-lead">{t.homeLead} <em>{t.homeLeadAccent}</em></p>
-                <a href={aboutUrl} class="ed-sub">{t.menuAbout.toLowerCase()} →</a>
-            </section>
+            {
+                lead ? (
+                    <a {...linkAttrs(lead)} class="ed-cell w2 ed-spread" data-home-lead>
+                        <span class="ed-label">{t.homeLeadLabel}</span>
+                        <span class="ed-lead">
+                            {lead.title}
+                            {describe(lead) && <em> {short(describe(lead), 110)}</em>}
+                        </span>
+                        <span class="ed-sub">
+                            {lead.online && lead.url ? host(lead.url) + " ↗" : t.toProjectsLink.toLowerCase() + " →"}
+                        </span>
+                    </a>
+                ) : (
+                    <section class="ed-cell w2 ed-spread" aria-labelledby="lead-label">
+                        <h2 id="lead-label" class="ed-label">{t.homeLeadLabel}</h2>
+                        <p class="ed-lead">{t.homeLead} <em>{t.homeLeadAccent}</em></p>
+                        <a href={aboutUrl} class="ed-sub">{t.menuAbout.toLowerCase()} →</a>
+                    </section>
+                )
+            }
 
             {
                 featured && (

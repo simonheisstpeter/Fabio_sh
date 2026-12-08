@@ -43,6 +43,13 @@ import { THEME_INIT } from "../lib/inline-scripts";
                     class={navLink}>Dashboard</a
                 ></li>
                     <li>  <a
+                    href="/admin/home"
+                    aria-current={path.startsWith("/admin/home")
+                        ? "page"
+                        : undefined}
+                    class={navLink}>Home page</a
+                ></li>
+                    <li>  <a
                     href="/admin/projects"
                     aria-current={path.startsWith("/admin/projects")
                         ? "page"

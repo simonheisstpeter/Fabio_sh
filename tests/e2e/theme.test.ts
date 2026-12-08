@@ -92,6 +92,8 @@ describe("dark/light theme system", () => {
     expect(font.status).toBe(200);
     expect(font.headers.get("content-type")).toContain("font/woff2");
     expect(font.headers.get("cache-control")).toContain("immutable");
+    // shipped without TrueType hinting: ~9.4 KB instead of ~15 KB per weight
+    expect((await font.arrayBuffer()).byteLength).toBeLessThan(11_000);
     const fav = await anon.get("/favicon.svg");
     expect(fav.status).toBe(200);
   });
@@ -100,6 +102,8 @@ describe("dark/light theme system", () => {
     const html = await (await anon.get("/")).text();
     const hrefs = [...html.matchAll(/<link[^>]+href="([^"]+\.css)"[^>]*>/g)].map((m) => m[1]);
     expect(hrefs.length, "stylesheet links in HTML").toBeGreaterThan(0);
+    // mediakit design samples are components, not pages, so their CSS stays off the site
+    expect(hrefs.join(" ")).not.toMatch(/CardSample|ContactSample/);
     let css = "";
     for (const href of hrefs) css += await (await anon.get(href)).text();
     // built CSS is minified: attribute quotes and spaces after colons are stripped

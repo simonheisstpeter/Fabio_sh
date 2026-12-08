@@ -63,10 +63,30 @@ describe("featured slots", () => {
     expect(after).toEqual({ a: 0, b: 1, c: 0 });
   });
 
+  it("sets all home slots at once: lead, cards and archive rows", async () => {
+    const { lib } = await setup();
+    for (const id of ["a", "b", "c", "d"]) lib.saveProject(project({ id }), "insert");
+    lib.saveProject(project({ id: "e", featured: 1 }), "insert");
+    expect(lib.setHomeSlots({ 3: "a", 1: "", 2: "b", 4: "c", 5: "d", 6: "", 7: "" })).toBeNull();
+    const slots = Object.fromEntries(lib.getAllProjects().map((p) => [p.id, p.featured]));
+    // e lost the main card: the form set it to automatic
+    expect(slots).toEqual({ a: 3, b: 2, c: 4, d: 5, e: 0 });
+    expect(lib.slotLabel(3)).toBe("Lead");
+    expect(lib.slotLabel(7)).toBe("Archive 4");
+  });
+
+  it("refuses a project in two slots or an unknown id, and changes nothing", async () => {
+    const { lib } = await setup();
+    lib.saveProject(project({ id: "a", featured: 1 }), "insert");
+    expect(lib.setHomeSlots({ 3: "a", 4: "a" })).toBe("duplicate");
+    expect(lib.setHomeSlots({ 3: "nope" })).toBe("unknown");
+    expect(lib.getProject("a")!.featured).toBe(1);
+  });
+
   it("treats anything but a known slot as not featured", async () => {
     const { lib, db } = await setup();
     lib.saveProject(project(), "insert");
-    db.prepare("UPDATE projects SET featured = 7 WHERE id = 'p1'").run();
+    db.prepare("UPDATE projects SET featured = 99 WHERE id = 'p1'").run();
     lib.invalidateProjectsCache();
     expect(lib.getProject("p1")!.featured).toBe(0);
     expect(lib.toFeaturedSlot("2")).toBe(2);

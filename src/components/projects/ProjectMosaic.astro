@@ -1,0 +1,46 @@
+---
+// The /projects layout: all projects in one packed tile field, tile size by
+// weight. Current projects are big stones with their image, online ones
+// medium, the rest small neutral stones (paper tones by day, night tones in
+// the dark theme; green only marks the status). Every stone keeps the data
+// the page's search/filter/sort script reads (itemData, [data-sortable]).
+import type { Translations } from "../../i18n/index";
+import { host, itemData, stateLabel, stateOf, type ProjectGroups } from "../../lib/project-view";
+
+interface Props { groups: ProjectGroups; locale: string; t: Translations }
+const { groups, locale, t }: Props = Astro.props;
+const all = [...groups.current, ...groups.upcoming, ...groups.finished];
+const size = (i: number) => {
+    const p = all[i];
+    if (!p.finished && p.published) return "xl";
+    if (p.online) return "md";
+    return "sm";
+};
+---
+
+<section id="projects" aria-label={t.menuProjects} class="scroll-mt-32">
+    <ul data-sortable class="pv-mos">
+        {
+            all.map((p, i) => {
+                const Tag = p.url ? "a" : "div";
+                const link = p.url ? { href: p.url, target: "_blank", rel: "noopener noreferrer" } : {};
+                const s = size(i);
+                return (
+                    <li class:list={["project-item pv-mos-stone", `is-${s}`]} data-tone={(i * 3) % 4} {...itemData(p, locale)}>
+                        <Tag class="pv-mos-in" {...link}>
+                            {s === "xl" && p.image && <img src={p.image} alt="" loading="lazy" decoding="async" />}
+                            <span class="pv-mos-t">{p.title}</span>
+                            <span class={`pv-mos-m is-${stateOf(p)}`}>{stateLabel(p, t).toLowerCase()}{p.url && s !== "sm" ? ` · ${host(p.url)}` : ""}</span>
+                        </Tag>
+                    </li>
+                );
+            })
+        }
+    </ul>
+    <p class="pv-mos-key">
+        <span class="pv-mos-count"><b data-count>{all.length}</b> {t.menuProjects.toLowerCase()}</span>
+        <span><i class="k-xl"></i> {t.homeActive.toLowerCase()}</span>
+        <span><i class="k-md"></i> {t.statusOnline.toLowerCase()}</span>
+        <span><i class="k-sm"></i> {t.statusOffline.toLowerCase()} / {t.statusStandby.toLowerCase()}</span>
+    </p>
+</section>
