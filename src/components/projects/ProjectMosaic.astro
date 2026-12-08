@@ -1,14 +1,14 @@
 ---
 // The /projects layout: all projects in one packed tile field, tile size by
 // weight. Current projects are big stones with their image, online ones
-// medium, the rest small ramp-colored stones. Every stone keeps the data
+// medium, the rest small neutral stones (paper tones by day, night tones in
+// the dark theme; green only marks the status). Every stone keeps the data
 // the page's search/filter/sort script reads (itemData, [data-sortable]).
 import type { Translations } from "../../i18n/index";
-import { host, itemData, stateLabel, type ProjectGroups } from "../../lib/project-view";
+import { host, itemData, stateLabel, stateOf, type ProjectGroups } from "../../lib/project-view";
 
 interface Props { groups: ProjectGroups; locale: string; t: Translations }
 const { groups, locale, t }: Props = Astro.props;
-const RAMP = ["#a7f3d0", "#6ee7b7", "#34d399", "#10b981", "#047857", "#064e3b"];
 const all = [...groups.current, ...groups.upcoming, ...groups.finished];
 const size = (i: number) => {
     const p = all[i];
@@ -25,14 +25,12 @@ const size = (i: number) => {
                 const Tag = p.url ? "a" : "div";
                 const link = p.url ? { href: p.url, target: "_blank", rel: "noopener noreferrer" } : {};
                 const s = size(i);
-                const ramp = RAMP[(i * 7) % 6];
-                const dark = RAMP.indexOf(ramp) >= 3;
                 return (
-                    <li class:list={["project-item pv-mos-stone", `is-${s}`, { "on-dark": dark && !(s === "xl" && p.image) }]} style={`--stone:${ramp}`} {...itemData(p, locale)}>
+                    <li class:list={["project-item pv-mos-stone", `is-${s}`]} data-tone={(i * 3) % 4} {...itemData(p, locale)}>
                         <Tag class="pv-mos-in" {...link}>
                             {s === "xl" && p.image && <img src={p.image} alt="" loading="lazy" decoding="async" />}
                             <span class="pv-mos-t">{p.title}</span>
-                            <span class="pv-mos-m">{stateLabel(p, t).toLowerCase()}{p.url && s !== "sm" ? ` · ${host(p.url)}` : ""}</span>
+                            <span class={`pv-mos-m is-${stateOf(p)}`}>{stateLabel(p, t).toLowerCase()}{p.url && s !== "sm" ? ` · ${host(p.url)}` : ""}</span>
                         </Tag>
                     </li>
                 );

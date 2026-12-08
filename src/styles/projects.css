@@ -1,7 +1,8 @@
 /* /projects: every project as a stone in one packed mosaic field.
    Tile size carries the status: current projects are large stones with
-   their image, online ones medium, the rest small stones in the brand
-   ramp. Tokens come from site-mono.css. */
+   their image, online ones medium, the rest small stones. Stones are
+   neutral: paper tones by day, night tones in the dark theme; green only
+   marks the status dot and the hover. Tokens come from site-mono.css. */
 
 .pv-mos {
   list-style: none;
@@ -14,10 +15,22 @@
   gap: 6px;
 }
 .pv-mos li::before { content: none; }
-.pv-mos-stone { background: var(--stone); color: #062a20; overflow: hidden; }
-.pv-mos-stone.on-dark { color: #ecfdf5; }
-/* big stones are night-dark in both themes, so the light title always reads */
-.pv-mos-stone.is-xl { grid-column: span 2; grid-row: span 2; background: #141414; color: #f2efe8; }
+.pv-mos, .pv-mos-key {
+  --st0: #ffffff; --st1: #fbfaf6; --st2: #e9e5dc; --st3: #e2ddd2;
+  --stone-edge: #d2ccbf;
+}
+html[data-theme="dark"] :is(.pv-mos, .pv-mos-key) {
+  --st0: #121614; --st1: #161b19; --st2: #1b211e; --st3: #202724;
+  --stone-edge: #2a302d;
+}
+.pv-mos-stone { --stone: var(--st0); background: var(--stone); color: var(--ink); overflow: hidden; box-shadow: inset 0 0 0 1px var(--stone-edge); }
+.pv-mos-stone[data-tone="1"] { --stone: var(--st1); }
+.pv-mos-stone[data-tone="2"] { --stone: var(--st2); }
+.pv-mos-stone[data-tone="3"] { --stone: var(--st3); }
+/* current projects: inverted stones (ink on paper turns into paper on ink),
+   and with an image a dark photo plate in both themes */
+.pv-mos-stone.is-xl { grid-column: span 2; grid-row: span 2; background: var(--ink); color: var(--paper); box-shadow: none; }
+.pv-mos-stone.is-xl:has(img) { background: #141414; color: #f2efe8; }
 .pv-mos-stone.is-md { grid-column: span 2; }
 .pv-mos-in {
   position: relative;
@@ -31,19 +44,24 @@
   text-decoration: none;
 }
 .pv-mos-in img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #f2efe8; filter: grayscale(1) brightness(0.55); transition: filter 300ms ease; }
-.pv-mos-stone.is-xl .pv-mos-in > span { position: relative; z-index: 1; color: #f2efe8; }
+.pv-mos-stone.is-xl .pv-mos-in > span { position: relative; z-index: 1; }
 /* a dark scrim under the title, so it reads on light pictures too */
 .pv-mos-stone.is-xl .pv-mos-in:has(img)::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgb(10 12 11 / 0.85), rgb(10 12 11 / 0) 60%); }
 a.pv-mos-in:hover img { filter: grayscale(0) brightness(0.6); }
 .pv-mos-t { font-weight: 300; font-size: 1.05rem; letter-spacing: -0.04em; line-height: 1.1; }
 .is-xl .pv-mos-t { font-size: clamp(1.6rem, 2.6vw, 2.3rem); }
 .is-md .pv-mos-t { font-size: 1.35rem; }
-.pv-mos-m { font-size: 0.72rem; opacity: 0.8; }
+.pv-mos-m { font-size: 0.72rem; opacity: 0.85; }
+.pv-mos-m::before { content: "● "; opacity: 0.5; }
+.pv-mos-m:is(.is-active, .is-online)::before { color: var(--accent); opacity: 1; }
+.is-xl:has(img) .pv-mos-m:is(.is-active, .is-online)::before { color: #34d399; }
+a.pv-mos-in:hover .pv-mos-t { color: var(--accent); }
+.is-xl a.pv-mos-in:hover .pv-mos-t { color: inherit; }
 a.pv-mos-in { transition: translate 150ms ease; }
 a.pv-mos-in:hover { translate: 0 -3px; }
 .pv-mos-key { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-top: 1.5rem; font-size: 0.78rem; color: var(--muted2); }
-.pv-mos-key i { display: inline-block; vertical-align: -1px; margin-right: 0.35rem; background: var(--accent); }
-.pv-mos-key .k-xl { width: 14px; height: 14px; background: #141414; outline: 1px solid var(--rule-soft); }
+.pv-mos-key i { display: inline-block; vertical-align: -1px; margin-right: 0.35rem; background: var(--st2); box-shadow: inset 0 0 0 1px var(--stone-edge); }
+.pv-mos-key .k-xl { width: 14px; height: 14px; background: var(--ink); box-shadow: none; }
 .pv-mos-key .k-md { width: 14px; height: 7px; }
 .pv-mos-key .k-sm { width: 7px; height: 7px; }
 @media (max-width: 639px) {
