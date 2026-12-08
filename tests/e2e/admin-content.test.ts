@@ -367,6 +367,21 @@ describe("projects", () => {
     await admin.form("/api/admin/projects/arch-x", { _method: "DELETE" });
   });
 
+  it("the automatic archive rows show the newest finished, online, published projects", async () => {
+    const done = { published: "1", finished: "1", online: "1", url: "https://example.com" };
+    await create({ id: "ar-old", title: "Archive Old", year: "2019", ...done });
+    await create({ id: "ar-new", title: "Archive New", year: "2024", ...done });
+    await create({ id: "ar-mid", title: "Archive Mid", year: "2021", ...done });
+    await create({ id: "ar-draft", title: "Archive Draft", year: "2025", ...done, published: "" });
+    const home = await (await anon.get("/")).text();
+    const list = home.match(/<ul class="ed-list"[^>]*>([\s\S]*?)<\/ul>/)![1];
+    const titles = [...list.matchAll(/<span class="n"[^>]*>([^<]+)</g)].map((m) => m[1]);
+    expect(titles.filter((t) => t.startsWith("Archive "))).toEqual(["Archive New", "Archive Mid", "Archive Old"]);
+    for (const id of ["ar-old", "ar-new", "ar-mid", "ar-draft"]) {
+      await admin.form(`/api/admin/projects/${id}`, { _method: "DELETE" });
+    }
+  });
+
   it("/projects shows every project as a stone in one mosaic, sized by status", async () => {
     await create({ id: "stone-a", title: "Stone Active", published: "1", image: "/meta_pic.png", categories: "Astro" });
     await create({ id: "stone-b", title: "Stone Online", published: "1", finished: "1", online: "1", url: "https://example.com" });
