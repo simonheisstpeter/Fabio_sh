@@ -1,8 +1,14 @@
 ---
 import AdminLayout from '../../../components/AdminLayout.astro';
-import { getProjectsList, slotLabel } from '../../../lib/db';
+import { getProjectsList, slotLabel, YEAR_MAX, YEAR_MIN } from '../../../lib/db';
 
 const projects = getProjectsList();
+const ok = Astro.url.searchParams.get('ok');
+const error = Astro.url.searchParams.get('error');
+const errorMessages: Record<string, string> = {
+  year: `Years must be four digits between ${YEAR_MIN} and ${YEAR_MAX}. Nothing was saved.`,
+  form: 'The form could not be read. Please try again.',
+};
 ---
 
 <AdminLayout title="Projects">
@@ -11,12 +17,23 @@ const projects = getProjectsList();
     <a href="/admin/projects/new" class="btn">+ New</a>
   </div>
 
+  {ok === 'years' && <div role="status" class="banner mb-6" data-years-ok>Years saved.</div>}
+  {error && <div role="alert" class="banner mb-6" data-years-error={error}>{errorMessages[error] ?? 'Something went wrong.'}</div>}
+
+  <!-- The year inputs in the table belong to this form (form="years-form"),
+       since each row already holds its own delete form. -->
+  <form id="years-form" action="/api/admin/project-years" method="POST" class="mb-4 flex items-center gap-3">
+    <p class="text-xs text-gray-500 m-0">/projects is sorted by year, newest first; projects without a year come last.</p>
+    <button type="submit" class="btn ml-auto">Save years</button>
+  </form>
+
   <div class="overflow-x-auto">
     <table class="table-pixel">
       <thead>
         <tr>
           <th class="px-3 py-2">ID</th>
           <th class="px-3 py-2">Title</th>
+          <th class="px-3 py-2">Year</th>
           <th class="px-3 py-2 text-center">Published</th>
           <th class="px-3 py-2 text-center">Finished</th>
           <th class="px-3 py-2 text-center">Online</th>
@@ -29,6 +46,10 @@ const projects = getProjectsList();
           <tr>
             <td class="px-3 py-2 text-gray-500 text-xs font-mono">{p.id}</td>
             <td class="px-3 py-2 font-medium">{p.title}</td>
+            <td class="px-3 py-2">
+              <input form="years-form" name={`year_${p.id}`} type="number" inputmode="numeric" min={YEAR_MIN} max={YEAR_MAX} step="1"
+                value={p.year ?? ''} aria-label={`Year of ${p.title}`} class="field w-24 py-1 text-sm" />
+            </td>
             <td class="px-3 py-2 text-center">{p.published ? '✓' : '–'}</td>
             <td class="px-3 py-2 text-center">{p.finished ? '✓' : '–'}</td>
             <td class="px-3 py-2 text-center">{p.online ? '✓' : '–'}</td>

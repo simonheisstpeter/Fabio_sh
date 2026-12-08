@@ -85,6 +85,7 @@ type ProjectRow = {
   languages: string;
   created_at: string;
   featured: number;
+  year: number | null;
 };
 
 export type Project = {
@@ -101,7 +102,29 @@ export type Project = {
   createdAt: string;
   /** Home page slot: 0 = none, otherwise one of FEATURED_SLOTS. */
   featured: FeaturedSlot;
+  /** The year the work belongs to (admin-set); null when not set yet. */
+  year: number | null;
 };
+
+export const YEAR_MIN = 1990;
+export const YEAR_MAX = 2100;
+
+/** A project year from form/DB input, or null when empty or out of range. */
+export function toProjectYear(value: unknown): number | null {
+  const s = String(value ?? "").trim();
+  if (!/^\d{4}$/.test(s)) return null;
+  const n = Number(s);
+  return n >= YEAR_MIN && n <= YEAR_MAX ? n : null;
+}
+
+/** Newest year first; projects without a year last, then newest added, then title. */
+export function compareByYear(a: Project, b: Project): number {
+  return (
+    (b.year ?? 0) - (a.year ?? 0) ||
+    b.createdAt.localeCompare(a.createdAt) ||
+    a.title.localeCompare(b.title)
+  );
+}
 
 /**
  * Project slots on the home page, each held by at most one project:
@@ -152,6 +175,7 @@ function rowToProject(
     languages: JSON.parse(row.languages),
     createdAt: row.created_at,
     featured: toFeaturedSlot(row.featured),
+    year: toProjectYear(row.year),
   };
 }
 
@@ -187,9 +211,9 @@ export function getAllProjects(): Project[] {
     );
   }
 
-  const data = rows.map((r) =>
-    rowToProject(r, descriptions.get(r.id) ?? {}, categories.get(r.id) ?? []),
-  );
+  const data = rows
+    .map((r) => rowToProject(r, descriptions.get(r.id) ?? {}, categories.get(r.id) ?? []))
+    .sort(compareByYear);
   _projectsCache = { data, expiresAt: now + PROJECTS_CACHE_TTL };
   return data;
 }
@@ -235,6 +259,7 @@ export type ProjectInput = {
   url: string;
   languages: { lang: string; flag: string }[];
   featured: FeaturedSlot;
+  year: number | null;
 };
 
 /**
@@ -252,8 +277,8 @@ export function saveProject(input: ProjectInput, mode: "insert" | "update"): voi
       // defaults, so the column was added bare) — every insert path must
       // supply created_at itself.
       db.prepare(
-        `INSERT INTO projects (id, title, published, finished, online, image, url, languages, created_at, featured)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO projects (id, title, published, finished, online, image, url, languages, created_at, featured, year)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       ).run(
         input.id,
         input.title,
@@ -265,12 +290,13 @@ export function saveProject(input: ProjectInput, mode: "insert" | "update"): voi
         JSON.stringify(input.languages),
         new Date().toISOString(),
         input.featured,
+        input.year,
       );
     } else {
       const info = db
         .prepare(
           `UPDATE projects SET title = ?, published = ?, finished = ?, online = ?,
-                               image = ?, url = ?, languages = ?, featured = ?
+                               image = ?, url = ?, languages = ?, featured = ?, year = ?
            WHERE id = ?`,
         )
         .run(
@@ -282,6 +308,7 @@ export function saveProject(input: ProjectInput, mode: "insert" | "update"): voi
           input.url,
           JSON.stringify(input.languages),
           input.featured,
+          input.year,
           input.id,
         );
       if (info.changes === 0) throw new NotFoundError(`Project "${input.id}" not found`);
@@ -364,6 +391,7 @@ export type ProjectListItem = {
   finished: boolean;
   online: boolean;
   featured: FeaturedSlot;
+  year: number | null;
 };
 
 type ProjectListRow = {
@@ -373,13 +401,14 @@ type ProjectListRow = {
   finished: number;
   online: number;
   featured: number;
+  year: number | null;
 };
 
 export function getProjectsList(): ProjectListItem[] {
   return (
     getDb()
       .prepare(
-        "SELECT id, title, published, finished, online, featured FROM projects ORDER BY id",
+        "SELECT id, title, published, finished, online, featured, year FROM projects ORDER BY year IS NULL, year DESC, title",
       )
       .all() as ProjectListRow[]
   ).map((r) => ({
@@ -389,7 +418,32 @@ export function getProjectsList(): ProjectListItem[] {
     finished: Boolean(r.finished),
     online: Boolean(r.online),
     featured: toFeaturedSlot(r.featured),
+    year: toProjectYear(r.year),
   }));
+}
+
+/**
+ * Sets the year of several projects at once (the admin project list).
+ * `years` maps a project id to its year input; empty clears it. Returns the
+ * ids whose value was not a year between YEAR_MIN and YEAR_MAX — nothing is
+ * saved then.
+ */
+export function setProjectYears(years: Record<string, string>): string[] {
+  const parsed = Object.entries(years).map(([id, raw]) => [id, raw.trim(), toProjectYear(raw)] as const);
+  const bad = parsed.filter(([, raw, year]) => raw !== "" && year === null).map(([id]) => id);
+  if (bad.length) return bad;
+  const db = getDb();
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const set = db.prepare("UPDATE projects SET year = ? WHERE id = ?");
+    for (const [id, , year] of parsed) set.run(year, id);
+    db.exec("COMMIT");
+  } catch (err) {
+    db.exec("ROLLBACK");
+    throw err;
+  }
+  invalidateProjectsCache();
+  return [];
 }
 
 // ── Course types & helpers ─────────────────────────────────────────────────

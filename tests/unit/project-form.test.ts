@@ -50,6 +50,9 @@ describe("projectFromForm", () => {
     expect(projectFromForm(form({ title: "t", featured: "2" }), "id").featured).toBe(2);
     expect(projectFromForm(form({ title: "t", featured: "0" }), "id").featured).toBe(0);
     expect(projectFromForm(form({ title: "t", featured: "3" }), "id").featured).toBe(3);
+    expect(projectFromForm(form({ title: "t", year: "2024" }), "id").year).toBe(2024);
+    expect(projectFromForm(form({ title: "t", year: "nope" }), "id").year).toBeNull();
+    expect(projectFromForm(form({ title: "t" }), "id").year).toBeNull();
     expect(projectFromForm(form({ title: "t", featured: "9" }), "id").featured).toBe(0);
     expect(projectFromForm(form({ title: "t" }), "id").featured).toBe(0);
   });

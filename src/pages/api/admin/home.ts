@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { FEATURED_SLOTS, setHomeSlots, type FeaturedSlot } from "../../../lib/db";
 import { redirectGet, redirectTo } from "../../../lib/response";
+import { scheduleProjectPing } from "../../../lib/indexnow";
 
 const PAGE = "/admin/home";
 
@@ -21,5 +22,6 @@ export const POST: APIRoute = async ({ request }) => {
   }
   const error = setHomeSlots(slots);
   if (error) return redirectTo(`${PAGE}?error=${error}`);
+  scheduleProjectPing();
   return redirectTo(`${PAGE}?ok=1`);
 };

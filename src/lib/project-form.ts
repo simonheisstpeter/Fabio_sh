@@ -1,4 +1,4 @@
-import { parseLanguages, toFeaturedSlot, type ProjectInput } from "./db";
+import { parseLanguages, toFeaturedSlot, toProjectYear, type ProjectInput } from "./db";
 import { LOCALES } from "../i18n/locales.js";
 import { safeHttpUrl, safeLocalPath } from "./safe-url";
 
@@ -31,6 +31,7 @@ export function projectFromForm(form: FormData, id: string): ProjectInput {
     url: String(form.get("url") ?? ""),
     languages: parseLanguages(String(form.get("languages") ?? "")),
     featured: toFeaturedSlot(form.get("featured")),
+    year: toProjectYear(form.get("year")),
   };
 }
 

@@ -5,11 +5,13 @@
 // the dark theme; green only marks the status). Every stone keeps the data
 // the page's search/filter/sort script reads (itemData, [data-sortable]).
 import type { Translations } from "../../i18n/index";
+import { compareByYear } from "../../lib/db";
 import { host, itemData, stateLabel, stateOf, type ProjectGroups } from "../../lib/project-view";
 
 interface Props { groups: ProjectGroups; locale: string; t: Translations }
 const { groups, locale, t }: Props = Astro.props;
-const all = [...groups.current, ...groups.upcoming, ...groups.finished];
+// one field, newest year first (the "neueste" sort on the page keeps this order)
+const all = [...groups.current, ...groups.upcoming, ...groups.finished].sort(compareByYear);
 const size = (i: number) => {
     const p = all[i];
     if (!p.finished && p.published) return "xl";
@@ -30,7 +32,11 @@ const size = (i: number) => {
                         <Tag class="pv-mos-in" {...link}>
                             {s === "xl" && p.image && <img src={p.image} alt="" loading="lazy" decoding="async" />}
                             <span class="pv-mos-t">{p.title}</span>
-                            <span class={`pv-mos-m is-${stateOf(p)}`}>{stateLabel(p, t).toLowerCase()}{p.url && s !== "sm" ? ` · ${host(p.url)}` : ""}</span>
+                            <span class={`pv-mos-m is-${stateOf(p)}`}>
+                                {stateLabel(p, t).toLowerCase()}
+                                {p.year && <> · <span class="pv-mos-y">{p.year}</span></>}
+                                {p.url && s !== "sm" ? ` · ${host(p.url)}` : ""}
+                            </span>
                         </Tag>
                     </li>
                 );

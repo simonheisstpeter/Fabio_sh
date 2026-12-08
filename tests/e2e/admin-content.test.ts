@@ -385,6 +385,33 @@ describe("projects", () => {
     for (const id of ["stone-a", "stone-b", "stone-c"]) await admin.form(`/api/admin/projects/${id}`, { _method: "DELETE" });
   });
 
+  it("project years: set in the form and in bulk on the list; /projects is newest year first", async () => {
+    await create({ id: "yr-a", title: "Year Alpha", published: "1", finished: "1", year: "2019" });
+    await create({ id: "yr-b", title: "Year Beta", published: "1", finished: "1" });
+    await create({ id: "yr-c", title: "Year Gamma", published: "1", finished: "1", year: "2024" });
+    const list = await (await admin.get("/admin/projects")).text();
+    expect(list).toContain('form="years-form" name="year_yr-a"');
+
+    let res = await admin.form("/api/admin/project-years", { "year_yr-b": "2021", "year_yr-a": "2019", "year_yr-c": "2024" });
+    expect(res.headers.get("location")).toBe("/admin/projects?ok=years");
+    res = await admin.form("/api/admin/project-years", { "year_yr-b": "21" });
+    expect(res.headers.get("location")).toBe("/admin/projects?error=year");
+    expect(s.sql("SELECT id, year FROM projects WHERE id LIKE 'yr-%' ORDER BY id")).toEqual([
+      { id: "yr-a", year: 2019 },
+      { id: "yr-b", year: 2021 },
+      { id: "yr-c", year: 2024 },
+    ]);
+
+    const html = await (await anon.get("/projects")).text();
+    const order = ["year gamma", "year beta", "year alpha"].map((t) => html.indexOf(`data-title="${t}"`));
+    expect(order.every((i) => i > 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(html).toContain('data-year="2024"');
+    expect(html).toMatch(/class="pv-mos-y"[^>]*>2024</);
+    expect((await anon.form("/api/admin/project-years", { "year_yr-a": "2000" })).status).toBe(401);
+    for (const id of ["yr-a", "yr-b", "yr-c"]) await admin.form(`/api/admin/projects/${id}`, { _method: "DELETE" });
+  });
+
   it("updates replace translations and categories wholesale", async () => {
     const res = await put("demo-proj", { title: "Renamed", categories: "Only", desc_es: "Hola", finished: "1" });
     expect(res.status).toBe(302);

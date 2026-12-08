@@ -120,6 +120,7 @@ The entrypoint starts as root only to `chown` the mounted `db/` volume, then run
 | `ORIGIN_SECRET` | – | At least 32 random chars. When set, every request must carry it in `X-Origin-Secret` (added by the CDN), so the container can't be used around the CDN. `/robots.txt` stays open for health checks |
 | `CLIENT_IP_HEADER` | – | Header the CDN writes with the visitor's IP, used for rate limits. Behind Bunny set `x-real-ip`. Unset, Astro's left-most `X-Forwarded-For` hop is used, which a visitor can forge |
 | `ADMIN_RP_NAME`  | `fabio.sh admin` | Display name shown in the passkey prompt                                             |
+| `INDEXNOW_KEY` | – | Turns on IndexNow (Bing, Yandex, Seznam, Naver, Yep). 8–128 letters, digits or dashes, e.g. `openssl rand -hex 16`. Public by design: served at `/indexnow-key.txt`. Project and home-page edits are submitted automatically; the admin dashboard can submit the whole sitemap |
 | `TIDAL_MAIL` / `TIDAL_PASSWORD` | – | Credentials for the "last played" widget (optional)                              |
 | `HOST`           | `0.0.0.0`     | Server bind address                                                                    |
 | `PORT`           | `4321`        | Server port                                                                            |

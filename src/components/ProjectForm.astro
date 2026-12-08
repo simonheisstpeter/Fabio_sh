@@ -4,7 +4,7 @@
  * the admin `new` and `[id]` pages used to carry two near-identical copies.
  */
 import { LOCALES } from '../i18n/index';
-import { getAllProjects, HOME_SLOTS, type Project } from '../lib/db';
+import { getAllProjects, HOME_SLOTS, YEAR_MAX, YEAR_MIN, type Project } from '../lib/db';
 import { LANGUAGES } from '../lib/languages';
 
 interface Props {
@@ -56,6 +56,12 @@ const FLAGS = [
       <label for="title" class={label}>Title</label>
       <input id="title" name="title" type="text" required value={project?.title} class={field} />
     </div>
+  </div>
+
+  <div class="mb-4 max-w-48">
+    <label for="year" class={label}>Year (sorts /projects, newest first)</label>
+    <input id="year" name="year" type="number" inputmode="numeric" min={YEAR_MIN} max={YEAR_MAX} step="1"
+      placeholder={String(new Date().getFullYear())} value={project?.year ?? ''} class={field} />
   </div>
 
   <details class="mb-4">
