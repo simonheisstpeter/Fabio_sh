@@ -1,0 +1,46 @@
+---
+// D. Mosaik: all projects in one packed tile field, tile size by weight.
+// Current projects are big stones with their image, online ones medium,
+// the rest small ramp-colored stones. Hover lifts the title.
+import type { Translations } from "../../../i18n/index";
+import { host, itemData, stateLabel, stateOf, type ProjectGroups } from "../../../lib/project-view";
+
+interface Props { groups: ProjectGroups; locale: string; t: Translations }
+const { groups, locale, t }: Props = Astro.props;
+const RAMP = ["#a7f3d0", "#6ee7b7", "#34d399", "#10b981", "#047857", "#064e3b"];
+const all = [...groups.current, ...groups.upcoming, ...groups.finished];
+const size = (i: number) => {
+    const p = all[i];
+    if (!p.finished && p.published) return "xl";
+    if (p.online) return "md";
+    return "sm";
+};
+---
+
+<section id="current" data-section aria-label={t.menuProjects} class="scroll-mt-32">
+    <ul data-sortable class="pv-mos">
+        {
+            all.map((p, i) => {
+                const Tag = p.url ? "a" : "div";
+                const link = p.url ? { href: p.url, target: "_blank", rel: "noopener noreferrer" } : {};
+                const s = size(i);
+                const ramp = RAMP[(i * 7) % 6];
+                const dark = RAMP.indexOf(ramp) >= 3;
+                return (
+                    <li class:list={["project-item pv-mos-stone", `is-${s}`, { "on-dark": dark && !(s === "xl" && p.image) }]} style={`--stone:${ramp}`} {...itemData(p, locale)}>
+                        <Tag class="pv-mos-in" {...link}>
+                            {s === "xl" && p.image && <img src={p.image} alt="" loading="lazy" decoding="async" />}
+                            <span class="pv-mos-t">{p.title}</span>
+                            <span class="pv-mos-m">{stateLabel(p, t).toLowerCase()}{p.url && s !== "sm" ? ` · ${host(p.url)}` : ""}</span>
+                        </Tag>
+                    </li>
+                );
+            })
+        }
+    </ul>
+    <p class="pv-mos-key">
+        <span><i class="k-xl"></i> {t.homeActive.toLowerCase()}</span>
+        <span><i class="k-md"></i> {t.statusOnline.toLowerCase()}</span>
+        <span><i class="k-sm"></i> {t.statusOffline.toLowerCase()} / {t.statusStandby.toLowerCase()}</span>
+    </p>
+</section>

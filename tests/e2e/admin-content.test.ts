@@ -367,6 +367,25 @@ describe("projects", () => {
     await admin.form("/api/admin/projects/arch-x", { _method: "DELETE" });
   });
 
+  it("/projects?v= previews the five layouts; every project keeps the search/filter data", async () => {
+    await create({ id: "layout-x", title: "Layout Probe", published: "1", categories: "Astro" });
+    const marks = { register: "pv-reg", edition: "pv-ed-grid", sheet: "pv-sheet", mosaic: "pv-mos", focus: "pv-focus" };
+    for (const [v, mark] of Object.entries(marks)) {
+      const html = await (await anon.get(`/projects?v=${v}`)).text();
+      expect(html, v).toContain(`class="${mark}`);
+      expect(html, v).toMatch(/class="project-item[^"]*"[^>]*data-title="layout probe"/);
+      expect(html, v).toContain("data-sortable");
+      expect(html, v).toContain('id="project-search"');
+    }
+    // unknown values (and object keys like "constructor") fall back to the current page
+    for (const v of ["nope", "constructor"]) {
+      const html = await (await anon.get(`/projects?v=${v}`)).text();
+      expect(html, v).not.toMatch(/class="pv-(reg|ed-grid|sheet|mos|focus)\b/);
+      expect(html, v).toContain('class="rail"');
+    }
+    await admin.form("/api/admin/projects/layout-x", { _method: "DELETE" });
+  });
+
   it("updates replace translations and categories wholesale", async () => {
     const res = await put("demo-proj", { title: "Renamed", categories: "Only", desc_es: "Hola", finished: "1" });
     expect(res.status).toBe(302);

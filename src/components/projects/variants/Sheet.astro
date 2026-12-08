@@ -1,0 +1,43 @@
+---
+// C. Kontaktbogen: every project as an equal tile, picture first. Projects
+// without an image get their own seeded mosaic. Status sits on the tile.
+import type { Translations } from "../../../i18n/index";
+import ProjectTiles from "../ProjectTiles.astro";
+import { itemData, stateLabel, stateOf, year, type ProjectGroups } from "../../../lib/project-view";
+
+interface Props { groups: ProjectGroups; locale: string; t: Translations }
+const { groups, locale, t }: Props = Astro.props;
+const sections = [
+    { id: "current", title: t.currentProjects, items: groups.current },
+    { id: "upcoming", title: t.upcomingProjects, items: groups.upcoming },
+    { id: "finished", title: t.finishedProjects, items: groups.finished },
+];
+---
+
+{
+    sections.map((s) => (
+        <section id={s.id} data-section aria-labelledby={`${s.id}-h`} class="pv-sheet-sec scroll-mt-32">
+            <h2 id={`${s.id}-h`} class="pv-label">{s.title.toLowerCase()} · {s.items.length}</h2>
+            <ul data-sortable class="pv-sheet">
+                {s.items.map((p) => {
+                    const Tag = p.url ? "a" : "div";
+                    const link = p.url ? { href: p.url, target: "_blank", rel: "noopener noreferrer" } : {};
+                    return (
+                        <li class="project-item" {...itemData(p, locale)}>
+                            <Tag class="pv-sheet-in" {...link}>
+                                <span class="pv-sheet-pic">
+                                    {p.image ? <img src={p.image} alt="" loading="lazy" decoding="async" /> : <ProjectTiles seed={p.id} cols={6} rows={4} />}
+                                    <span class={`pv-badge is-${stateOf(p)}`}>{stateLabel(p, t).toLowerCase()}</span>
+                                </span>
+                                <span class="pv-sheet-cap">
+                                    <span class="pv-sheet-t">{p.title}</span>
+                                    <span class="pv-sheet-m">{(p.categories[0] ?? "").toLowerCase()} · {year(p)}</span>
+                                </span>
+                            </Tag>
+                        </li>
+                    );
+                })}
+            </ul>
+        </section>
+    ))
+}

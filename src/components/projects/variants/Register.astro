@@ -1,0 +1,49 @@
+---
+// A. Register: one hairline table for everything, numbered, read like an
+// index. Hovering a row (desktop) shows the project image beside it.
+import type { Translations } from "../../../i18n/index";
+import { itemData, stateLabel, stateOf, year, type ProjectGroups } from "../../../lib/project-view";
+
+interface Props { groups: ProjectGroups; locale: string; t: Translations }
+const { groups, locale, t }: Props = Astro.props;
+const sections = [
+    { id: "current", title: t.currentProjects, items: groups.current },
+    { id: "upcoming", title: t.upcomingProjects, items: groups.upcoming },
+    { id: "finished", title: t.finishedProjects, items: groups.finished },
+];
+const pad = (n: number) => String(n).padStart(2, "0");
+---
+
+<div class="pv-reg">
+    <div class="pv-reg-head" aria-hidden="true">
+        <span>nr</span><span>projekt</span><span>bereich</span><span>status</span><span>jahr</span><span></span>
+    </div>
+    {
+        sections.map((s) => (
+            <section id={s.id} data-section aria-labelledby={`${s.id}-h`} class="scroll-mt-32">
+                <h2 id={`${s.id}-h`} class="pv-reg-group">
+                    {s.title.toLowerCase()} <span>{pad(s.items.length)}</span>
+                </h2>
+                <ol data-sortable class="pv-reg-list">
+                    {s.items.map((p) => {
+                        const Tag = p.url ? "a" : "div";
+                        const link = p.url ? { href: p.url, target: "_blank", rel: "noopener noreferrer" } : {};
+                        return (
+                            <li class="project-item" {...itemData(p, locale)}>
+                                <Tag class="pv-reg-row" {...link}>
+                                    <span class="pv-n" aria-hidden="true" />
+                                    <span class="pv-t">{p.title}</span>
+                                    <span class="pv-c">{p.categories.slice(0, 3).join(" · ").toLowerCase()}</span>
+                                    <span class={`pv-s is-${stateOf(p)}`}>{stateLabel(p, t).toLowerCase()}</span>
+                                    <span class="pv-y">{year(p)}</span>
+                                    <span class="pv-go" aria-hidden="true">{p.url ? "↗" : ""}</span>
+                                    {p.image && <img class="pv-peek" src={p.image} alt="" loading="lazy" decoding="async" />}
+                                </Tag>
+                            </li>
+                        );
+                    })}
+                </ol>
+            </section>
+        ))
+    }
+</div>

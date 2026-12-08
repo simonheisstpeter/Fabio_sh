@@ -5,6 +5,12 @@ import MiniMosaic from "../components/MiniMosaic.astro";
 import ProjectCard from "../components/projects/ProjectCard.astro";
 import ProjectRow from "../components/projects/ProjectRow.astro";
 import CategoryButton from "../components/CategoryButton.astro";
+import Register from "../components/projects/variants/Register.astro";
+import Edition from "../components/projects/variants/Edition.astro";
+import Sheet from "../components/projects/variants/Sheet.astro";
+import Mosaic from "../components/projects/variants/Mosaic.astro";
+import Focus from "../components/projects/variants/Focus.astro";
+import "../styles/projects-variants.css";
 
 import { getTranslations } from "../i18n/index";
 import { getAllProjects } from "../lib/db";
@@ -16,6 +22,12 @@ const allProjects = getAllProjects();
 const currentProjects = allProjects.filter((p) => p.published && !p.finished);
 const upcomingProjects = allProjects.filter((p) => !p.published && !p.finished);
 const finishedProjects = allProjects.filter((p) => p.finished);
+
+// Layout preview: /projects?v=register|edition|sheet|mosaic|focus
+const VARIANTS = { register: Register, edition: Edition, sheet: Sheet, mosaic: Mosaic, focus: Focus } as const;
+const vParam = Astro.url.searchParams.get("v") ?? "";
+const Variant = Object.hasOwn(VARIANTS, vParam) ? VARIANTS[vParam as keyof typeof VARIANTS] : null;
+const groups = { current: currentProjects, upcoming: upcomingProjects, finished: finishedProjects };
 
 const allCategories = [
     ...new Set(allProjects.flatMap((p) => p.categories)),
@@ -30,7 +42,7 @@ const otherCategories = allCategories.filter((cat, index) => index >= 4);
     description="All projects by Fabio Gschweidl – web development, design and conception"
 >
     <!-- scrollspy rail, 2xl+ only (see .rail in globals.css) -->
-    <nav class="rail" aria-label="Page sections">
+    {!Variant && <nav class="rail" aria-label="Page sections">
         <a href="#current" data-spy="current"
             ><span class="idx">01 //</span> {t.currentProjects}</a
         >
@@ -40,7 +52,7 @@ const otherCategories = allCategories.filter((cat, index) => index >= 4);
         <a href="#finished" data-spy="finished"
             ><span class="idx">03 //</span> {t.finishedProjects}</a
         >
-    </nav>
+    </nav>}
 
     <div class="container mx-auto h-full px-4 md:px-12 pb-24">
         <MosaicHead />
@@ -103,6 +115,8 @@ const otherCategories = allCategories.filter((cat, index) => index >= 4);
             </div>
         </div>
 
+        {Variant ? <Variant groups={groups} locale={locale} t={t} /> : (
+        <Fragment>
         <!-- Current -->
         <section id="current" data-section aria-labelledby="current-heading" class="scroll-mt-32">
             <div class="list-head mb-6">
@@ -160,6 +174,8 @@ const otherCategories = allCategories.filter((cat, index) => index >= 4);
                 }
             </ol>
         </section>
+        </Fragment>
+        )}
     </div>
 
     <script>
