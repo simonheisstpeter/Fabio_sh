@@ -74,9 +74,10 @@ const NavLinks = [
     },
 ];
 import { THEME_INIT } from "../lib/inline-scripts";
-// Hashed by Vite, so they get the immutable one-year cache of /_astro/
-import plexLight from "../assets/fonts/plex-mono/ibm-plex-mono-latin-200-normal.woff2?url";
-import plexRegular from "../assets/fonts/plex-mono/ibm-plex-mono-latin-400-normal.woff2?url";
+// Fingerprinted font URLs (the same files site-mono.css points at), so the
+// preloads below hit the immutable /_astro/ copies.
+import plex200 from "../assets/fonts/plex-mono/ibm-plex-mono-latin-200-normal.woff2?url";
+import plex400 from "../assets/fonts/plex-mono/ibm-plex-mono-latin-400-normal.woff2?url";
 ---
 
 <!doctype html>
@@ -115,14 +116,14 @@ import plexRegular from "../assets/fonts/plex-mono/ibm-plex-mono-latin-400-norma
              (200 for the big lowercase titles, 400 for text) -->
         <link
             rel="preload"
-            href={plexLight}
+            href={plex200}
             as="font"
             type="font/woff2"
             crossorigin="anonymous"
         />
         <link
             rel="preload"
-            href={plexRegular}
+            href={plex400}
             as="font"
             type="font/woff2"
             crossorigin="anonymous"

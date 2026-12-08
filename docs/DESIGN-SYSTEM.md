@@ -43,10 +43,16 @@ utilities, admin) is untouched; v9 is a scoped layer.
 
 ## Principles
 
-1. **One typeface.** IBM Plex Mono 200/300/400/500 (+300 italic), self-hosted
-   in `public/fonts/plex-mono` (SIL OFL 1.1). Hierarchy comes from scale and
-   weight: 200 for big lowercase titles and numbers, 300 for headlines and
-   project names, 400 for text, 500 for the brand. No uppercase headlines.
+1. **One typeface.** IBM Plex Mono 200/300/400 (+300 italic, only loaded
+   where used), self-hosted from `src/assets/fonts/plex-mono` (SIL OFL 1.1,
+   licence at `/fonts/plex-mono/OFL.txt`). The build fingerprints the files
+   and serves them from `/_astro/` with an immutable one-year cache, so a
+   visitor downloads them once (~44 kB for a German or English page).
+   Cyrillic is its own family and only joins the stack on `:lang(uk)` pages;
+   latin-ext only loads where a page uses those glyphs (e.g. Esperanto).
+   Hierarchy comes from scale and weight: 200 for big lowercase titles and
+   numbers, 300 for headlines and project names, 400 for text and the brand.
+   No 500/bold: emphasis is size and colour. No uppercase headlines.
 2. **Hairlines, not boxes.** 1px rules (`--rule`) frame cells; a 3px ink rule
    closes page titles. No shadows, no blur, no radius, no pixel corners.
 3. **Scale jumps.** From 13px labels to a cropped 30vw "fabio". Labels are
