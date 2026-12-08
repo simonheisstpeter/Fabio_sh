@@ -21,6 +21,7 @@ const project = (over: Partial<ProjectInput> = {}): ProjectInput => ({
   url: "https://example.com",
   languages: [{ flag: "🇩🇪", lang: "German" }],
   featured: 0,
+  year: null,
   ...over,
 });
 
@@ -33,12 +34,44 @@ describe("connection", () => {
     expect(db.prepare("PRAGMA foreign_keys").get()).toEqual({ foreign_keys: 1 });
     expect(db.prepare("PRAGMA journal_mode").get()).toEqual({ journal_mode: "wal" });
     expect(db.prepare("PRAGMA busy_timeout").get()).toEqual({ timeout: 5000 });
-    expect(db.prepare("SELECT MAX(id) m FROM schema_migrations").get()).toEqual({ m: 6 });
+    expect(db.prepare("SELECT MAX(id) m FROM schema_migrations").get()).toEqual({ m: 7 });
   });
 
   it("is a singleton", async () => {
     const { lib } = await setup();
     expect(lib.getDb()).toBe(lib.getDb());
+  });
+});
+
+describe("project year", () => {
+  it("parses four-digit years in range, anything else is null", async () => {
+    const { lib } = await setup();
+    expect(lib.toProjectYear("2024")).toBe(2024);
+    expect(lib.toProjectYear(" 2019 ")).toBe(2019);
+    for (const bad of ["", "24", "20245", "1800", "3000", "20x4", null, undefined]) {
+      expect(lib.toProjectYear(bad), String(bad)).toBeNull();
+    }
+  });
+
+  it("stores the year and lists projects newest year first, without a year last", async () => {
+    const { lib } = await setup();
+    lib.saveProject(project({ id: "old", title: "Old", year: 2019 }), "insert");
+    lib.saveProject(project({ id: "none", title: "None" }), "insert");
+    lib.saveProject(project({ id: "new", title: "New", year: 2025 }), "insert");
+    lib.saveProject(project({ id: "mid", title: "Mid", year: 2022 }), "insert");
+    expect(lib.getAllProjects().map((p) => p.id)).toEqual(["new", "mid", "old", "none"]);
+    expect(lib.getProjectsList().map((p) => p.id)).toEqual(["new", "mid", "old", "none"]);
+    expect(lib.getProject("old")!.year).toBe(2019);
+  });
+
+  it("sets many years at once; one bad value saves nothing", async () => {
+    const { lib } = await setup();
+    lib.saveProject(project({ id: "a", year: 2020 }), "insert");
+    lib.saveProject(project({ id: "b" }), "insert");
+    expect(lib.setProjectYears({ a: "", b: "2023" })).toEqual([]);
+    expect([lib.getProject("a")!.year, lib.getProject("b")!.year]).toEqual([null, 2023]);
+    expect(lib.setProjectYears({ a: "2021", b: "99" })).toEqual(["b"]);
+    expect([lib.getProject("a")!.year, lib.getProject("b")!.year]).toEqual([null, 2023]);
   });
 });
 

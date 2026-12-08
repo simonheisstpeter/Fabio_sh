@@ -14,6 +14,7 @@ export function itemData(p: Project, locale: string): Record<string, string> {
     "data-description": describe(p, locale).toLowerCase(),
     "data-categories": JSON.stringify(p.categories),
     "data-created": p.createdAt,
+    "data-year": p.year ? String(p.year) : "",
   };
 }
 

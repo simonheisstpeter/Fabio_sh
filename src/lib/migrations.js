@@ -297,4 +297,16 @@ export const MIGRATIONS = [
       db.exec("ALTER TABLE projects ADD COLUMN featured INTEGER NOT NULL DEFAULT 0");
     },
   },
+
+  {
+    id: 7,
+    name: "projects_add_year",
+    up(db) {
+      if (columns(db, "projects").includes("year")) return;
+      // The year the project belongs to, set in the admin; /projects sorts by
+      // it, newest first. Nullable: created_at is the date a row was added,
+      // not when the work happened, so nothing is backfilled from it.
+      db.exec("ALTER TABLE projects ADD COLUMN year INTEGER");
+    },
+  },
 ];

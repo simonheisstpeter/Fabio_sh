@@ -148,10 +148,11 @@ const otherCategories = allCategories.filter((cat, index) => index >= 4);
                             b.dataset.title ?? "",
                         );
                     }
+                    // newest year first, projects without a year last
                     return (
-                        (b.dataset.created ?? "").localeCompare(
-                            a.dataset.created ?? "",
-                        ) || (a.dataset.title ?? "").localeCompare(b.dataset.title ?? "")
+                        Number(b.dataset.year || 0) - Number(a.dataset.year || 0) ||
+                        (b.dataset.created ?? "").localeCompare(a.dataset.created ?? "") ||
+                        (a.dataset.title ?? "").localeCompare(b.dataset.title ?? "")
                     );
                 });
                 for (const child of children) container.appendChild(child);
@@ -195,8 +196,8 @@ const otherCategories = allCategories.filter((cat, index) => index >= 4);
             });
         });
 
-        // Server-rendered order is DB order, not "recent" — sort once up front
-        // so the initially-active "recent" button matches what's on screen.
+        // The server already renders newest-year-first; sorting once more keeps
+        // the active "neueste" button and the order in step.
         applySort();
     </script>
 

@@ -52,6 +52,7 @@ describe("migrations", () => {
     // Normalised by migration 3/4.
     expect(columns(db, "projects")).not.toContain("desc_de");
     expect(columns(db, "projects")).toContain("created_at");
+    expect(columns(db, "projects")).toContain("year");
   });
 
   it("is idempotent — a second run applies nothing", () => {
