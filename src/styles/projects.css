@@ -1,0 +1,53 @@
+/* /projects: every project as a stone in one packed mosaic field.
+   Tile size carries the status: current projects are large stones with
+   their image, online ones medium, the rest small stones in the brand
+   ramp. Tokens come from site-mono.css. */
+
+.pv-mos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  grid-auto-rows: 9.5rem;
+  grid-auto-flow: dense;
+  gap: 6px;
+}
+.pv-mos li::before { content: none; }
+.pv-mos-stone { background: var(--stone); color: #062a20; overflow: hidden; }
+.pv-mos-stone.on-dark { color: #ecfdf5; }
+/* big stones are night-dark in both themes, so the light title always reads */
+.pv-mos-stone.is-xl { grid-column: span 2; grid-row: span 2; background: #141414; color: #f2efe8; }
+.pv-mos-stone.is-md { grid-column: span 2; }
+.pv-mos-in {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  height: 100%;
+  padding: 0.85rem;
+  color: inherit;
+  text-decoration: none;
+}
+.pv-mos-in img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #f2efe8; filter: grayscale(1) brightness(0.55); transition: filter 300ms ease; }
+.pv-mos-stone.is-xl .pv-mos-in > span { position: relative; z-index: 1; color: #f2efe8; }
+/* a dark scrim under the title, so it reads on light pictures too */
+.pv-mos-stone.is-xl .pv-mos-in:has(img)::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgb(10 12 11 / 0.85), rgb(10 12 11 / 0) 60%); }
+a.pv-mos-in:hover img { filter: grayscale(0) brightness(0.6); }
+.pv-mos-t { font-weight: 300; font-size: 1.05rem; letter-spacing: -0.04em; line-height: 1.1; }
+.is-xl .pv-mos-t { font-size: clamp(1.6rem, 2.6vw, 2.3rem); }
+.is-md .pv-mos-t { font-size: 1.35rem; }
+.pv-mos-m { font-size: 0.72rem; opacity: 0.8; }
+a.pv-mos-in { transition: translate 150ms ease; }
+a.pv-mos-in:hover { translate: 0 -3px; }
+.pv-mos-key { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; margin-top: 1.5rem; font-size: 0.78rem; color: var(--muted2); }
+.pv-mos-key i { display: inline-block; vertical-align: -1px; margin-right: 0.35rem; background: var(--accent); }
+.pv-mos-key .k-xl { width: 14px; height: 14px; background: #141414; outline: 1px solid var(--rule-soft); }
+.pv-mos-key .k-md { width: 14px; height: 7px; }
+.pv-mos-key .k-sm { width: 7px; height: 7px; }
+@media (max-width: 639px) {
+  .pv-mos { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 8rem; }
+}
+.pv-mos-count { color: var(--ink); }
+.pv-mos-count b { font-weight: 400; }

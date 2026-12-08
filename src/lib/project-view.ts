@@ -1,7 +1,7 @@
 import type { Project } from "./db";
 import type { Translations } from "../i18n/index";
 
-/** Helpers shared by the /projects layouts (see components/projects/variants). */
+/** Helpers for the /projects mosaic (components/projects/ProjectMosaic.astro). */
 
 export function describe(p: Project, locale: string): string {
   return p.description[locale] || p.description.en || p.description.de || "";
@@ -35,7 +35,5 @@ export function stateOf(p: Project): ProjectState {
 export function stateLabel(p: Project, t: Translations): string {
   return { active: t.homeActive, paused: t.statusStandby, online: t.statusOnline, offline: t.statusOffline }[stateOf(p)];
 }
-
-export const year = (p: Project) => new Date(p.createdAt).getFullYear();
 
 export type ProjectGroups = { current: Project[]; upcoming: Project[]; finished: Project[] };

@@ -1,9 +1,10 @@
 ---
-// D. Mosaik: all projects in one packed tile field, tile size by weight.
-// Current projects are big stones with their image, online ones medium,
-// the rest small ramp-colored stones. Hover lifts the title.
-import type { Translations } from "../../../i18n/index";
-import { host, itemData, stateLabel, stateOf, type ProjectGroups } from "../../../lib/project-view";
+// The /projects layout: all projects in one packed tile field, tile size by
+// weight. Current projects are big stones with their image, online ones
+// medium, the rest small ramp-colored stones. Every stone keeps the data
+// the page's search/filter/sort script reads (itemData, [data-sortable]).
+import type { Translations } from "../../i18n/index";
+import { host, itemData, stateLabel, type ProjectGroups } from "../../lib/project-view";
 
 interface Props { groups: ProjectGroups; locale: string; t: Translations }
 const { groups, locale, t }: Props = Astro.props;
@@ -17,7 +18,7 @@ const size = (i: number) => {
 };
 ---
 
-<section id="current" data-section aria-label={t.menuProjects} class="scroll-mt-32">
+<section id="projects" aria-label={t.menuProjects} class="scroll-mt-32">
     <ul data-sortable class="pv-mos">
         {
             all.map((p, i) => {
@@ -39,6 +40,7 @@ const size = (i: number) => {
         }
     </ul>
     <p class="pv-mos-key">
+        <span class="pv-mos-count"><b data-count>{all.length}</b> {t.menuProjects.toLowerCase()}</span>
         <span><i class="k-xl"></i> {t.homeActive.toLowerCase()}</span>
         <span><i class="k-md"></i> {t.statusOnline.toLowerCase()}</span>
         <span><i class="k-sm"></i> {t.statusOffline.toLowerCase()} / {t.statusStandby.toLowerCase()}</span>

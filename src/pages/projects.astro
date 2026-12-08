@@ -1,16 +1,9 @@
 ---
 import Layout from "../layouts/default.astro";
 import MosaicHead from "../components/MosaicHead.astro";
-import MiniMosaic from "../components/MiniMosaic.astro";
-import ProjectCard from "../components/projects/ProjectCard.astro";
-import ProjectRow from "../components/projects/ProjectRow.astro";
+import ProjectMosaic from "../components/projects/ProjectMosaic.astro";
 import CategoryButton from "../components/CategoryButton.astro";
-import Register from "../components/projects/variants/Register.astro";
-import Edition from "../components/projects/variants/Edition.astro";
-import Sheet from "../components/projects/variants/Sheet.astro";
-import Mosaic from "../components/projects/variants/Mosaic.astro";
-import Focus from "../components/projects/variants/Focus.astro";
-import "../styles/projects-variants.css";
+import "../styles/projects.css";
 
 import { getTranslations } from "../i18n/index";
 import { getAllProjects } from "../lib/db";
@@ -23,10 +16,6 @@ const currentProjects = allProjects.filter((p) => p.published && !p.finished);
 const upcomingProjects = allProjects.filter((p) => !p.published && !p.finished);
 const finishedProjects = allProjects.filter((p) => p.finished);
 
-// Layout preview: /projects?v=register|edition|sheet|mosaic|focus
-const VARIANTS = { register: Register, edition: Edition, sheet: Sheet, mosaic: Mosaic, focus: Focus } as const;
-const vParam = Astro.url.searchParams.get("v") ?? "";
-const Variant = Object.hasOwn(VARIANTS, vParam) ? VARIANTS[vParam as keyof typeof VARIANTS] : null;
 const groups = { current: currentProjects, upcoming: upcomingProjects, finished: finishedProjects };
 
 const allCategories = [
@@ -41,19 +30,6 @@ const otherCategories = allCategories.filter((cat, index) => index >= 4);
     title={`${t.menuProjects} – fabio.sh`}
     description="All projects by Fabio Gschweidl – web development, design and conception"
 >
-    <!-- scrollspy rail, 2xl+ only (see .rail in globals.css) -->
-    {!Variant && <nav class="rail" aria-label="Page sections">
-        <a href="#current" data-spy="current"
-            ><span class="idx">01 //</span> {t.currentProjects}</a
-        >
-        <a href="#upcoming" data-spy="upcoming"
-            ><span class="idx">02 //</span> {t.upcomingProjects}</a
-        >
-        <a href="#finished" data-spy="finished"
-            ><span class="idx">03 //</span> {t.finishedProjects}</a
-        >
-    </nav>}
-
     <div class="container mx-auto h-full px-4 md:px-12 pb-24">
         <MosaicHead />
         <h1 class="h-display page-title my-20 text-5xl animate-fadeIn_2000">
@@ -115,67 +91,7 @@ const otherCategories = allCategories.filter((cat, index) => index >= 4);
             </div>
         </div>
 
-        {Variant ? <Variant groups={groups} locale={locale} t={t} /> : (
-        <Fragment>
-        <!-- Current -->
-        <section id="current" data-section aria-labelledby="current-heading" class="scroll-mt-32">
-            <div class="list-head mb-6">
-                <MiniMosaic />
-                <h2 id="current-heading" class="text-lg font-display text-ink">
-                    {t.currentProjects}
-                </h2>
-            </div>
-            <ul
-                data-sortable
-                class="list-none grid grid-cols-1 gap-8 lg:grid-cols-2"
-            >
-                {
-                    currentProjects.map((project) => (
-                        <ProjectCard project={project} locale={locale} t={t} />
-                    ))
-                }
-            </ul>
-        </section>
-
-        <div class="divider-tiles my-20" aria-hidden="true"></div>
-
-        <!-- Upcoming / Paused -->
-        <section id="upcoming" data-section aria-labelledby="upcoming-heading" class="scroll-mt-32">
-            <div class="list-head mb-6">
-                <MiniMosaic />
-                <h2 id="upcoming-heading" class="text-lg font-display">
-                    {t.upcomingProjects}
-                </h2>
-            </div>
-            <ol data-sortable class="list-none list-ramp">
-                {
-                    upcomingProjects.map((project) => (
-                        <ProjectRow project={project} locale={locale} t={t} />
-                    ))
-                }
-            </ol>
-        </section>
-
-        <div class="divider-tiles my-20" aria-hidden="true"></div>
-
-        <!-- Finished -->
-        <section id="finished" data-section aria-labelledby="finished-heading" class="mb-20 scroll-mt-32">
-            <div class="list-head mb-6">
-                <MiniMosaic />
-                <h2 id="finished-heading" class="text-lg font-display">
-                    {t.finishedProjects}
-                </h2>
-            </div>
-            <ol data-sortable class="list-none list-ramp">
-                {
-                    finishedProjects.map((project) => (
-                        <ProjectRow project={project} locale={locale} t={t} />
-                    ))
-                }
-            </ol>
-        </section>
-        </Fragment>
-        )}
+        <ProjectMosaic groups={groups} locale={locale} t={t} />
     </div>
 
     <script>
@@ -189,8 +105,6 @@ const otherCategories = allCategories.filter((cat, index) => index >= 4);
         const items = document.querySelectorAll<HTMLElement>(".project-item");
         const sortables =
             document.querySelectorAll<HTMLElement>("[data-sortable]");
-        const sections =
-            document.querySelectorAll<HTMLElement>("[data-section]");
 
         let activeCategory = "";
         let searchTerm = "";
@@ -218,12 +132,9 @@ const otherCategories = allCategories.filter((cat, index) => index >= 4);
                 );
             });
 
-            sections.forEach((section) => {
-                const hasVisible =
-                    section.querySelectorAll(".project-item:not(.hidden)")
-                        .length > 0;
-                section.classList.toggle("hidden", !hasVisible);
-            });
+            // the mosaic stays in place; the key line says how many match
+            const count = document.querySelector("[data-count]");
+            if (count) count.textContent = String(document.querySelectorAll(".project-item:not(.hidden)").length);
         }
 
         function applySort() {

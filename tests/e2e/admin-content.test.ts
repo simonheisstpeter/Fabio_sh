@@ -367,23 +367,22 @@ describe("projects", () => {
     await admin.form("/api/admin/projects/arch-x", { _method: "DELETE" });
   });
 
-  it("/projects?v= previews the five layouts; every project keeps the search/filter data", async () => {
-    await create({ id: "layout-x", title: "Layout Probe", published: "1", categories: "Astro" });
-    const marks = { register: "pv-reg", edition: "pv-ed-grid", sheet: "pv-sheet", mosaic: "pv-mos", focus: "pv-focus" };
-    for (const [v, mark] of Object.entries(marks)) {
-      const html = await (await anon.get(`/projects?v=${v}`)).text();
-      expect(html, v).toContain(`class="${mark}`);
-      expect(html, v).toMatch(/class="project-item[^"]*"[^>]*data-title="layout probe"/);
-      expect(html, v).toContain("data-sortable");
-      expect(html, v).toContain('id="project-search"');
-    }
-    // unknown values (and object keys like "constructor") fall back to the current page
-    for (const v of ["nope", "constructor"]) {
-      const html = await (await anon.get(`/projects?v=${v}`)).text();
-      expect(html, v).not.toMatch(/class="pv-(reg|ed-grid|sheet|mos|focus)\b/);
-      expect(html, v).toContain('class="rail"');
-    }
-    await admin.form("/api/admin/projects/layout-x", { _method: "DELETE" });
+  it("/projects shows every project as a stone in one mosaic, sized by status", async () => {
+    await create({ id: "stone-a", title: "Stone Active", published: "1", image: "/meta_pic.png", categories: "Astro" });
+    await create({ id: "stone-b", title: "Stone Online", published: "1", finished: "1", online: "1", url: "https://example.com" });
+    await create({ id: "stone-c", title: "Stone Paused" });
+    const html = await (await anon.get("/projects")).text();
+    expect(html).toContain('class="pv-mos"');
+    expect(html).toContain("data-sortable");
+    expect(html).toContain('id="project-search"');
+    expect(html).toMatch(/class="project-item pv-mos-stone is-xl[^"]*"[^>]*data-title="stone active"/);
+    expect(html).toMatch(/class="project-item pv-mos-stone is-md[^"]*"[^>]*data-title="stone online"/);
+    expect(html).toMatch(/class="project-item pv-mos-stone is-sm[^"]*"[^>]*data-title="stone paused"/);
+    expect(html).toMatch(/href="https:\/\/example\.com\/?"/);
+    expect(html).toMatch(/<b data-count[^>]*>\d+<\/b>/);
+    // the old preview switch and layouts are gone
+    expect(await (await anon.get("/projects?v=register")).text()).not.toContain("pv-reg");
+    for (const id of ["stone-a", "stone-b", "stone-c"]) await admin.form(`/api/admin/projects/${id}`, { _method: "DELETE" });
   });
 
   it("updates replace translations and categories wholesale", async () => {
