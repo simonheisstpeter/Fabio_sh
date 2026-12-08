@@ -1,6 +1,7 @@
 ---
 import AdminLayout from "../../components/AdminLayout.astro";
 import { getDb } from "../../lib/db";
+import { indexNowKey, KEY_PATH } from "../../lib/indexnow";
 
 const db = getDb();
 
@@ -23,6 +24,25 @@ const stats = db
     finished: number;
     submissions: number;
 };
+
+// IndexNow: on only when INDEXNOW_KEY is set. The result code comes back as a
+// query param and is mapped to fixed text, never echoed.
+const indexNowOn = indexNowKey() !== null;
+const indexNowParam = Astro.url.searchParams.get("indexnow");
+const INDEXNOW_MESSAGES: Record<string, string> = {
+    ok: "Submitted. Bing, Yandex, Seznam, Naver and Yep will recrawl the sitemap URLs.",
+    disabled: "INDEXNOW_KEY is not set, so nothing was sent.",
+    network: "IndexNow could not be reached. Try again later.",
+    "403": "IndexNow rejected the key: the key file is not reachable or does not match.",
+    "422": "IndexNow rejected the URLs: they do not belong to the key's host.",
+    "429": "Too many submissions. Wait a while before submitting again.",
+};
+const indexNowResult = indexNowParam
+    ? (Object.hasOwn(INDEXNOW_MESSAGES, indexNowParam) ? indexNowParam : "other")
+    : null;
+const indexNowMessage = indexNowResult
+    ? (INDEXNOW_MESSAGES[indexNowResult] ?? "IndexNow returned an unexpected response.")
+    : null;
 ---
 
 <AdminLayout title="Dashboard">
@@ -150,5 +170,44 @@ const stats = db
             Regenerate clears the projects cache so the next request to
             /llms.txt reflects current data.
         </p>
+    </div>
+
+    <div class="mt-8 border-t border-ink-20 pt-6" id="indexnow">
+        <h2
+            class="text-sm font-semibold text-gray-400 mb-3 uppercase tracking-wider"
+        >
+            Search engines (IndexNow)
+        </h2>
+        {indexNowMessage && (
+            <div role="status" class="banner mb-4" data-indexnow-result={indexNowResult}>
+                <span class="dot" />
+                {indexNowMessage}
+            </div>
+        )}
+        {indexNowOn ? (
+            <>
+                <form method="POST" action="/api/admin/indexnow">
+                    <button
+                        type="submit"
+                        class="bg-gray-800 text-gray-200 px-5 py-2 text-sm border border-gray-700 hover:bg-gray-700 transition-colors cursor-pointer"
+                    >
+                        Submit all pages
+                    </button>
+                </form>
+                <p class="text-xs text-gray-500 mt-2">
+                    Sends every sitemap URL. Project and home-page changes are
+                    sent automatically (home and /projects, 90 s after the last
+                    save). Key file: <a href={KEY_PATH} target="_blank">{KEY_PATH}</a>.
+                    Google does not use IndexNow; submit the sitemap in Search
+                    Console instead.
+                </p>
+            </>
+        ) : (
+            <p class="text-xs text-gray-500" data-indexnow-off>
+                Off. Set the <code>INDEXNOW_KEY</code> environment variable
+                (8–128 letters, digits or dashes, e.g. from
+                <code>openssl rand -hex 16</code>) and redeploy to turn it on.
+            </p>
+        )}
     </div>
 </AdminLayout>

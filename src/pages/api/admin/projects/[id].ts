@@ -2,6 +2,7 @@ import type { APIRoute } from "astro";
 import { saveProject, deleteProject, NotFoundError } from "../../../../lib/db";
 import { projectFromForm, validateProjectLinks } from "../../../../lib/project-form";
 import { jsonError, methodOverride, redirectGet, redirectTo } from "../../../../lib/response";
+import { scheduleProjectPing } from "../../../../lib/indexnow";
 
 const PROJECTS = "/admin/projects";
 
@@ -19,11 +20,13 @@ async function handlePut(id: string, form: FormData): Promise<Response> {
     return jsonError("Could not save project", 500);
   }
 
+  scheduleProjectPing();
   return redirectTo(PROJECTS);
 }
 
 function handleDelete(id: string): Response {
   deleteProject(id);
+  scheduleProjectPing();
   return redirectTo(PROJECTS);
 }
 

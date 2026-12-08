@@ -2,6 +2,7 @@ import type { APIRoute } from "astro";
 import { saveProject } from "../../../../lib/db";
 import { projectFromForm, slugify, validateProjectLinks } from "../../../../lib/project-form";
 import { jsonError, redirectGet, redirectTo } from "../../../../lib/response";
+import { scheduleProjectPing } from "../../../../lib/indexnow";
 
 const PROJECTS = "/admin/projects";
 
@@ -26,5 +27,6 @@ export const POST: APIRoute = async ({ request }) => {
     return jsonError("Could not save project", 500);
   }
 
+  scheduleProjectPing();
   return redirectTo(PROJECTS);
 };

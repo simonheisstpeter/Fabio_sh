@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { setProjectYears } from "../../../lib/db";
 import { redirectGet, redirectTo } from "../../../lib/response";
+import { scheduleProjectPing } from "../../../lib/indexnow";
 
 const PAGE = "/admin/projects";
 
@@ -19,5 +20,7 @@ export const POST: APIRoute = async ({ request }) => {
     if (key.startsWith("year_")) years[key.slice(5)] = String(value);
   }
   const bad = setProjectYears(years);
-  return redirectTo(bad.length ? `${PAGE}?error=year` : `${PAGE}?ok=years`);
+  if (bad.length) return redirectTo(`${PAGE}?error=year`);
+  scheduleProjectPing();
+  return redirectTo(`${PAGE}?ok=years`);
 };

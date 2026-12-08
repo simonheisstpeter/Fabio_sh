@@ -8,6 +8,7 @@ import SkipLink from "../components/SkipLink.astro";
 import Brand from "../components/Brand.astro";
 import ThemeToggle from "../components/ThemeToggle.astro";
 import LangSelect, { type LangOption } from "../components/LangSelect.astro";
+import { SITE, pageUrls } from "../lib/site-urls";
 import "../styles/globals.css";
 import "../styles/site-mono.css";
 
@@ -47,8 +48,11 @@ const isHome =
     currentPath === "/" ||
     LOCALES.some((l) => currentPath === `/${l}` || currentPath === `/${l}/`);
 
-const siteUrl = "https://fabio.sh";
-const canonicalUrl = new URL(Astro.url.pathname, siteUrl).href;
+const siteUrl = SITE;
+// Canonical + hreflang come from lib/site-urls.ts, the same source as the
+// sitemap: no trailing slash, novelty locales canonical to English, and each
+// alternate points at this page in that language (not that language's home).
+const { canonical: canonicalUrl, alternates } = pageUrls(currentPath);
 
 const NavLinks = [
     {
@@ -131,15 +135,7 @@ import plex400 from "../assets/fonts/plex-mono/ibm-plex-mono-latin-400-normal.wo
 
         <!-- Hreflang for SEO — the en-x-* novelty variants are left out on
              purpose, same as in sitemap.xml. -->
-        {
-            LOCALES.filter((l) => !l.startsWith("en-x-")).map((l) => (
-                <link
-                    rel="alternate"
-                    hreflang={l}
-                    href={`${siteUrl}${getRelativeLocaleUrl(l, "/")}`}
-                />
-            ))
-        }
+        {alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
 
         <ClientRouter />
 

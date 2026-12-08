@@ -193,7 +193,34 @@ describe("routing and SEO", () => {
     const langs = [...html.matchAll(/hreflang="([^"]+)"/g)].map((m) => m[1]);
     expect(langs).toEqual(expect.arrayContaining(["de", "en", "fr", "ja"]));
     expect(langs.filter((l) => l.startsWith("en-x-"))).toEqual([]);
-    expect(new Set(langs).size).toBe(14);
+    // 14 real languages + x-default
+    expect(new Set(langs).size).toBe(15);
+    expect(langs).toContain("x-default");
+  });
+
+  it("canonical has one form per page and hreflang points at the same page in each language", async () => {
+    const canonical = async (path: string) =>
+      (await (await anon.get(path)).text()).match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+    expect(await canonical("/projects")).toBe("https://fabio.sh/projects");
+    expect(await canonical("/projects/")).toBe("https://fabio.sh/projects");
+    expect(await canonical("/projects?q=x")).toBe("https://fabio.sh/projects");
+    expect(await canonical("/en/")).toBe("https://fabio.sh/en");
+    expect(await canonical("/")).toBe("https://fabio.sh/");
+    // Novelty variants defer to English.
+    expect(await canonical("/en-x-cowboy/projects")).toBe("https://fabio.sh/en/projects");
+
+    const html = await (await anon.get("/projects")).text();
+    expect(html).toContain('hreflang="en" href="https://fabio.sh/en/projects"');
+    expect(html).toContain('hreflang="x-default" href="https://fabio.sh/projects"');
+  });
+
+  it("gives every indexable page a descriptive title, not just the domain", async () => {
+    for (const path of ["/", "/en", "/courses", "/projects", "/about"]) {
+      const title = (await (await anon.get(path)).text()).match(/<title>([^<]*)<\/title>/)?.[1] ?? "";
+      expect(title.length, `${path}: "${title}"`).toBeGreaterThanOrEqual(15);
+    }
+    const home = (await (await anon.get("/")).text()).match(/<title>([^<]*)<\/title>/)?.[1];
+    expect(home).toBe("fabio.sh – Digitale Medien, Webinfrastruktur, Software");
   });
 
   it("serves the default locale unprefixed and the others prefixed", async () => {
@@ -205,6 +232,7 @@ describe("routing and SEO", () => {
   it("sitemap.xml excludes novelty locales and gated pages", async () => {
     const xml = await (await anon.get("/sitemap.xml")).text();
     expect(xml).toContain("<loc>https://fabio.sh/projects</loc>");
+    expect(xml).toContain("<loc>https://fabio.sh/</loc>");
     expect(xml).not.toContain("en-x-");
     expect(xml).not.toContain("/cv<");
     expect(xml).not.toContain("/test");
@@ -299,5 +327,41 @@ describe("/api/db-restore", () => {
       fetch(`${restore.url}/api/db-restore`, { method: "POST", headers: { "x-import-token": "wrong-token-wrong-token-xx" } });
     for (let i = 0; i < 5; i++) expect((await attempt()).status).toBe(401);
     expect((await attempt()).status).toBe(429);
+  });
+});
+
+describe("IndexNow", () => {
+  it("is off without INDEXNOW_KEY: no key file, the dashboard says how to turn it on, submit sends nothing", async () => {
+    expect((await anon.get("/indexnow-key.txt")).status).toBe(404);
+    const admin = await signedInClient(s);
+    expect(await (await admin.get("/admin")).text()).toContain("data-indexnow-off");
+    const res = await admin.form("/api/admin/indexnow", {});
+    expect(res.status).toBe(302);
+    expect(res.headers.get("location")).toBe("/admin?indexnow=disabled#indexnow");
+  });
+
+  it("serves the key file and the submit button once INDEXNOW_KEY is set", async () => {
+    const key = "0123456789abcdef0123456789abcdef";
+    const on = await startServer({ INDEXNOW_KEY: key });
+    try {
+      const file = await new Client(on.url).get("/indexnow-key.txt");
+      expect(file.status).toBe(200);
+      expect(await file.text()).toBe(key);
+      const admin = await signedInClient(on);
+      const html = await (await admin.get("/admin")).text();
+      expect(html).toContain('action="/api/admin/indexnow"');
+      // Result codes map to fixed text; anything else is not echoed back.
+      const odd = await (await admin.get("/admin?indexnow=%3Cscript%3E")).text();
+      expect(odd).toContain("unexpected response");
+      expect(odd).toContain('data-indexnow-result="other"');
+      expect(odd).not.toContain("script&gt;");
+      expect(odd).not.toMatch(/data-indexnow-result="[^"]*script/);
+    } finally {
+      on.stop();
+    }
+  });
+
+  it("requires an admin session to submit", async () => {
+    expect((await anon.form("/api/admin/indexnow", {})).status).toBe(401);
   });
 });
