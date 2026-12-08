@@ -214,6 +214,22 @@ describe("routing and SEO", () => {
     expect(html).toContain('hreflang="x-default" href="https://fabio.sh/projects"');
   });
 
+  it("every page carries Open Graph tags and schema.org JSON-LD", async () => {
+    for (const path of ["/", "/about", "/en/projects", "/en-x-cowboy/about"]) {
+      const html = await (await anon.get(path)).text();
+      expect(html, path).toMatch(/<meta property="og:title" content="[^"]+">/);
+      expect(html, path).toMatch(/<meta property="og:image" content="https:\/\/fabio\.sh\/[^"]+">/);
+      const ld = html.match(/<script type="application\/ld\+json">([^<]*)<\/script>/)?.[1];
+      expect(ld, path).toBeTruthy();
+      const graph = JSON.parse(ld!)["@graph"];
+      expect(graph[0]).toMatchObject({ "@type": "Person", name: "Fabio Gschweidl" });
+    }
+    const cowboy = await (await anon.get("/en-x-cowboy/about")).text();
+    const ld = JSON.parse(cowboy.match(/<script type="application\/ld\+json">([^<]*)<\/script>/)![1]);
+    expect(ld["@graph"][1].inLanguage).toBe("en");
+    expect(ld["@graph"][2]).toMatchObject({ "@type": "ProfilePage", url: "https://fabio.sh/en/about" });
+  });
+
   it("gives every indexable page a descriptive title, not just the domain", async () => {
     for (const path of ["/", "/en", "/courses", "/projects", "/about"]) {
       const title = (await (await anon.get(path)).text()).match(/<title>([^<]*)<\/title>/)?.[1] ?? "";
@@ -296,10 +312,13 @@ describe("CSP for scripts and images", () => {
     expect(scriptSrc).not.toContain("'unsafe-inline'");
     expect(csp).toContain("script-src-attr 'none'");
 
-    // every inline <script> on the page is covered by a hash in the policy
+    // every inline <script> on the page is covered by a hash in the policy;
+    // JSON-LD data blocks are never executed, so script-src does not cover them
     const { createHash } = await import("node:crypto");
     const html = await res.text();
-    const inline = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+    const inline = [...html.matchAll(/<script(?![^>]*\b(?:src=|type="application\/ld\+json"))[^>]*>([\s\S]*?)<\/script>/g)].map(
+      (m) => m[1],
+    );
     expect(inline.length).toBeGreaterThan(0);
     for (const body of inline) {
       const hash = `'sha256-${createHash("sha256").update(body, "utf8").digest("base64")}'`;

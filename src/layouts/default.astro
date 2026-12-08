@@ -8,7 +8,8 @@ import SkipLink from "../components/SkipLink.astro";
 import Brand from "../components/Brand.astro";
 import ThemeToggle from "../components/ThemeToggle.astro";
 import LangSelect, { type LangOption } from "../components/LangSelect.astro";
-import { SITE, pageUrls } from "../lib/site-urls";
+import { SITE, canonicalLocale, pageUrls, splitLocalePath } from "../lib/site-urls";
+import { jsonLd, structuredData } from "../lib/structured-data";
 import "../styles/globals.css";
 import "../styles/site-mono.css";
 
@@ -53,6 +54,20 @@ const siteUrl = SITE;
 // sitemap: no trailing slash, novelty locales canonical to English, and each
 // alternate points at this page in that language (not that language's home).
 const { canonical: canonicalUrl, alternates } = pageUrls(currentPath);
+
+// schema.org JSON-LD. Novelty locales describe the person in plain English.
+const seoLocale = canonicalLocale(locale);
+const ldJson = jsonLd(
+    structuredData({
+        url: canonicalUrl,
+        title,
+        description,
+        language: seoLocale,
+        page: splitLocalePath(currentPath).page,
+        bio: getTranslations(seoLocale).aboutBio,
+        image: `${siteUrl}${ogImage}`,
+    }),
+);
 
 const NavLinks = [
     {
@@ -109,12 +124,17 @@ import plex400 from "../assets/fonts/plex-mono/ibm-plex-mono-latin-400-normal.wo
         <meta property="og:description" content={description} />
         <meta property="og:image" content={`${siteUrl}${ogImage}`} />
         <meta property="og:site_name" content="fabio.sh" />
+        <meta property="og:image:alt" content={title} />
 
         <!-- Twitter Card -->
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={title} />
         <meta name="twitter:description" content={description} />
         <meta name="twitter:image" content={`${siteUrl}${ogImage}`} />
+
+        <!-- schema.org structured data (lib/structured-data.ts). A data block,
+             never executed, so the CSP's script-src does not apply. -->
+        <script is:inline type="application/ld+json" set:html={ldJson} />
 
         <!-- Font preloads: the two Plex Mono weights every page paints first
              (200 for the big lowercase titles, 400 for text) -->
