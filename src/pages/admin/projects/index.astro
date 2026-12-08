@@ -1,6 +1,6 @@
 ---
 import AdminLayout from '../../../components/AdminLayout.astro';
-import { getProjectsList } from '../../../lib/db';
+import { getProjectsList, slotLabel } from '../../../lib/db';
 
 const projects = getProjectsList();
 ---
@@ -32,7 +32,7 @@ const projects = getProjectsList();
             <td class="px-3 py-2 text-center">{p.published ? '✓' : '–'}</td>
             <td class="px-3 py-2 text-center">{p.finished ? '✓' : '–'}</td>
             <td class="px-3 py-2 text-center">{p.online ? '✓' : '–'}</td>
-            <td class="px-3 py-2 text-center">{p.featured === 1 ? 'main' : p.featured === 2 ? 'second' : '–'}</td>
+            <td class="px-3 py-2 text-center">{p.featured ? slotLabel(p.featured) : '–'}</td>
             <td class="px-3 py-2 whitespace-nowrap">
               <a href={`/admin/projects/${p.id}`} class="text-ink no-underline text-xs mr-3 hover:text-ink">Edit</a>
               <form action={`/api/admin/projects/${p.id}`} method="POST" class="inline delete-form" data-title={p.title}>

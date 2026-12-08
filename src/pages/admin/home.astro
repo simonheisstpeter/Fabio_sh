@@ -1,0 +1,63 @@
+---
+import AdminLayout from "../../components/AdminLayout.astro";
+import { getProjectsList, HOME_SLOTS } from "../../lib/db";
+
+// Which project sits where on the home page. Each slot holds one project;
+// "automatic" keeps the old behavior (current projects for the cards, the
+// newest finished online projects for the archive). Only published projects
+// are shown on the site, so unpublished ones are marked in the list.
+const projects = getProjectsList().sort(
+    (a, b) => Number(b.published) - Number(a.published) || a.title.localeCompare(b.title),
+);
+const holder = new Map(projects.filter((p) => p.featured).map((p) => [p.featured, p.id]));
+
+const ok = Astro.url.searchParams.get("ok");
+const errorMessages: Record<string, string> = {
+    duplicate: "A project can only take one spot. Nothing was saved.",
+    unknown: "One of the projects no longer exists. Nothing was saved.",
+    form: "The form could not be read. Please try again.",
+};
+const errorParam = Astro.url.searchParams.get("error");
+const error = errorParam ? (errorMessages[errorParam] ?? "Something went wrong.") : null;
+const field =
+    "w-full bg-surface border border-gray-700 rounded text-gray-50 px-3 py-2 text-sm outline-none focus:border-ink transition-colors";
+---
+
+<AdminLayout title="Home page">
+    <h1 class="h-display text-2xl font-semibold text-gray-50 mb-2">Home page</h1>
+    <p class="text-sm text-gray-400 mb-6 max-w-2xl">
+        Pick the project for each spot on the home page. Leave a spot on{" "}
+        <em>automatic</em> and it is filled for you: current projects for the cards,
+        finished online projects for the archive. With no lead project, the intro
+        text stays.
+    </p>
+
+    {ok && <div role="status" class="banner mb-6" data-home-ok>Saved.</div>}
+    {error && <div role="alert" class="banner mb-6" data-home-error={errorParam}>{error}</div>}
+
+    <form action="/api/admin/home" method="POST" class="max-w-2xl grid gap-4">
+        {
+            HOME_SLOTS.map(({ slot, label, hint }) => (
+                <div class="grid gap-1 sm:grid-cols-[12rem_1fr] sm:items-center">
+                    <label for={`slot_${slot}`} class="text-sm text-gray-200">
+                        {label}
+                        {hint && <span class="block text-xs text-gray-500">{hint}</span>}
+                    </label>
+                    <select id={`slot_${slot}`} name={`slot_${slot}`} class={field}>
+                        <option value="" selected={!holder.has(slot)}>automatic</option>
+                        {projects.map((p) => (
+                            <option value={p.id} selected={holder.get(slot) === p.id}>
+                                {p.title}
+                                {!p.published ? " (not published)" : p.finished ? " (finished)" : ""}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+            ))
+        }
+        <div class="flex gap-3 mt-2">
+            <button type="submit" class="btn-ink px-6 py-2 border-0 cursor-pointer text-sm font-medium">Save</button>
+            <a href="/" target="_blank" class="bg-gray-800 text-gray-200 px-4 py-2 no-underline text-sm border border-gray-700">View home page ↗</a>
+        </div>
+    </form>
+</AdminLayout>

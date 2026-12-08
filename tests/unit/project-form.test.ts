@@ -49,6 +49,7 @@ describe("projectFromForm", () => {
     expect(projectFromForm(form({ title: "t", featured: "1" }), "id").featured).toBe(1);
     expect(projectFromForm(form({ title: "t", featured: "2" }), "id").featured).toBe(2);
     expect(projectFromForm(form({ title: "t", featured: "0" }), "id").featured).toBe(0);
+    expect(projectFromForm(form({ title: "t", featured: "3" }), "id").featured).toBe(3);
     expect(projectFromForm(form({ title: "t", featured: "9" }), "id").featured).toBe(0);
     expect(projectFromForm(form({ title: "t" }), "id").featured).toBe(0);
   });

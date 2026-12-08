@@ -103,9 +103,30 @@ export type Project = {
   featured: FeaturedSlot;
 };
 
-/** The two project slots on the home page: 1 = main card, 2 = accent card. */
-export const FEATURED_SLOTS = [1, 2] as const;
+/**
+ * Project slots on the home page, each held by at most one project:
+ * 1 = main card, 2 = accent card, 3 = lead (top left, "Leitartikel"),
+ * 4–7 = the four archive rows in order.
+ */
+export const FEATURED_SLOTS = [1, 2, 3, 4, 5, 6, 7] as const;
 export type FeaturedSlot = 0 | (typeof FEATURED_SLOTS)[number];
+export const LEAD_SLOT = 3;
+export const ARCHIVE_SLOTS = [4, 5, 6, 7] as const;
+
+/** Admin-facing names, in the order the slots appear on the home page. */
+export const HOME_SLOTS: { slot: (typeof FEATURED_SLOTS)[number]; label: string; hint: string }[] = [
+  { slot: 3, label: "Lead", hint: "top left, replaces the intro text" },
+  { slot: 1, label: "Main card", hint: "large, with image" },
+  { slot: 2, label: "Second card", hint: "accent tile" },
+  { slot: 4, label: "Archive 1", hint: "" },
+  { slot: 5, label: "Archive 2", hint: "" },
+  { slot: 6, label: "Archive 3", hint: "" },
+  { slot: 7, label: "Archive 4", hint: "" },
+];
+
+export function slotLabel(slot: FeaturedSlot): string {
+  return HOME_SLOTS.find((s) => s.slot === slot)?.label ?? "";
+}
 
 export function toFeaturedSlot(value: unknown): FeaturedSlot {
   const n = Number(value);
@@ -300,6 +321,35 @@ export function saveProject(input: ProjectInput, mode: "insert" | "update"): voi
 }
 
 export class NotFoundError extends Error {}
+
+/**
+ * Sets every home page slot at once (the admin "Home page" screen). `slots`
+ * maps a slot to a project id, or "" for "fill automatically". A project can
+ * hold one slot only; unknown ids are refused. Returns why nothing was saved,
+ * or null when saved.
+ */
+export function setHomeSlots(slots: Partial<Record<FeaturedSlot, string>>): "duplicate" | "unknown" | null {
+  const db = getDb();
+  const chosen = Object.entries(slots).filter(([slot, id]) => toFeaturedSlot(slot) && id);
+  const ids = chosen.map(([, id]) => id!);
+  if (new Set(ids).size !== ids.length) return "duplicate";
+  const exists = db.prepare("SELECT 1 FROM projects WHERE id = ?");
+  for (const id of ids) if (!exists.get(id)) return "unknown";
+
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const free = db.prepare("UPDATE projects SET featured = 0 WHERE featured = ?");
+    for (const slot of Object.keys(slots)) if (toFeaturedSlot(slot)) free.run(Number(slot));
+    const take = db.prepare("UPDATE projects SET featured = ? WHERE id = ?");
+    for (const [slot, id] of chosen) take.run(Number(slot), id!);
+    db.exec("COMMIT");
+  } catch (err) {
+    db.exec("ROLLBACK");
+    throw err;
+  }
+  invalidateProjectsCache();
+  return null;
+}
 
 export function deleteProject(id: string): void {
   // project_translations / project_categories cascade via FK.

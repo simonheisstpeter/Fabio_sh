@@ -333,6 +333,40 @@ describe("projects", () => {
     await admin.form("/api/admin/projects/slot-b", { _method: "DELETE" });
   });
 
+  it("the Home page screen sets the lead and the archive rows; automatic keeps the intro text", async () => {
+    await create({ id: "lead-x", title: "Lead Project", published: "1", desc_de: "Ein Text für oben links" });
+    await create({ id: "arch-x", title: "Archive Pick", published: "1" });
+    expect((await admin.get("/admin/home")).status).toBe(200);
+    expect(await (await admin.get("/admin/home")).text()).toContain('name="slot_3"');
+
+    let res = await admin.form("/api/admin/home", { slot_3: "lead-x", slot_4: "arch-x", slot_1: "", slot_2: "" });
+    expect(res.status).toBe(302);
+    expect(res.headers.get("location")).toBe("/admin/home?ok=1");
+    let home = await (await anon.get("/")).text();
+    expect(home).toContain("data-home-lead");
+    expect(home).toMatch(/class="ed-lead"[^>]*>\s*Lead Project/);
+    expect(home).toContain("Ein Text für oben links");
+    // archive row 1 is the chosen project
+    expect(home).toMatch(/<ul class="ed-list"[^>]*>\s*<li[^>]*>\s*<a[^>]*>\s*<span class="n"[^>]*>Archive Pick</);
+
+    // one project, two spots: refused, nothing changes
+    res = await admin.form("/api/admin/home", { slot_3: "arch-x", slot_4: "arch-x" });
+    expect(res.headers.get("location")).toBe("/admin/home?error=duplicate");
+    expect(s.sql("SELECT id, featured FROM projects WHERE id IN ('lead-x','arch-x') ORDER BY id")).toEqual([
+      { id: "arch-x", featured: 4 },
+      { id: "lead-x", featured: 3 },
+    ]);
+
+    // back to automatic: the intro text returns
+    await admin.form("/api/admin/home", { slot_3: "", slot_4: "" });
+    home = await (await anon.get("/")).text();
+    expect(home).not.toContain("data-home-lead");
+    expect(home).toContain('id="lead-label"');
+    expect((await anon.form("/api/admin/home", { slot_3: "lead-x" })).status).toBe(401);
+    await admin.form("/api/admin/projects/lead-x", { _method: "DELETE" });
+    await admin.form("/api/admin/projects/arch-x", { _method: "DELETE" });
+  });
+
   it("updates replace translations and categories wholesale", async () => {
     const res = await put("demo-proj", { title: "Renamed", categories: "Only", desc_es: "Hola", finished: "1" });
     expect(res.status).toBe(302);
