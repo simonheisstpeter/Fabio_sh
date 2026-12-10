@@ -1,25 +1,27 @@
 import type { APIRoute } from "astro";
 import { DEFAULT_LOCALE } from "../i18n/locales.js";
-import { INDEXABLE_LOCALES, SITEMAP_PAGES, localeUrl } from "../lib/site-urls";
+import { INDEXABLE_LOCALES, SITEMAP_PAGES, indexedLocales, localeUrl } from "../lib/site-urls";
 
 // Which pages and locales are indexable, and the URL form, live in
 // lib/site-urls.ts so the sitemap, canonical tags and IndexNow agree.
 export const GET: APIRoute = () => {
   const entries = INDEXABLE_LOCALES.flatMap((locale) =>
-    SITEMAP_PAGES.map((page) => {
-      // Every URL advertises all its locale siblings, so the variants are
-      // understood as translations rather than duplicate content.
-      const alternates = INDEXABLE_LOCALES.map(
-        (alt) => `    <xhtml:link rel="alternate" hreflang="${alt}" href="${localeUrl(alt, page)}"/>`,
-      ).join("\n");
+    SITEMAP_PAGES.filter((page) => indexedLocales(page).includes(locale)).map((page) => {
+      const locales = indexedLocales(page);
+      // Translated pages advertise all their locale siblings, so the variants
+      // are understood as translations rather than duplicate content.
+      // Single-language pages are listed once, without alternates.
+      const alternates =
+        locales.length > 1
+          ? [
+              ...locales.map(
+                (alt) => `    <xhtml:link rel="alternate" hreflang="${alt}" href="${localeUrl(alt, page)}"/>`,
+              ),
+              `    <xhtml:link rel="alternate" hreflang="x-default" href="${localeUrl(DEFAULT_LOCALE, page)}"/>`,
+            ]
+          : [];
 
-      return [
-        "  <url>",
-        `    <loc>${localeUrl(locale, page)}</loc>`,
-        alternates,
-        `    <xhtml:link rel="alternate" hreflang="x-default" href="${localeUrl(DEFAULT_LOCALE, page)}"/>`,
-        "  </url>",
-      ].join("\n");
+      return ["  <url>", `    <loc>${localeUrl(locale, page)}</loc>`, ...alternates, "  </url>"].join("\n");
     }),
   ).join("\n");
 

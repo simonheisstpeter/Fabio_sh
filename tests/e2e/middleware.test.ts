@@ -230,6 +230,25 @@ describe("routing and SEO", () => {
     expect(ld["@graph"][2]).toMatchObject({ "@type": "ProfilePage", url: "https://fabio.sh/en/about" });
   });
 
+  it("single-language pages (courses, mediakit, social) have one canonical and are listed once", async () => {
+    for (const [path, canonical] of [
+      ["/it/courses", "https://fabio.sh/courses"],
+      ["/en/mediakit/", "https://fabio.sh/mediakit"],
+      ["/fr/social", "https://fabio.sh/social"],
+    ]) {
+      const html = await (await anon.get(path)).text();
+      expect(html.match(/<link rel="canonical" href="([^"]+)"/)?.[1], path).toBe(canonical);
+      expect(html, path).not.toContain("hreflang=");
+      expect(html, path).not.toContain('name="robots"');
+    }
+    const xml = await (await anon.get("/sitemap.xml")).text();
+    expect(xml).toContain("<loc>https://fabio.sh/courses</loc>");
+    expect(xml).not.toContain("<loc>https://fabio.sh/en/courses</loc>");
+    expect(xml).not.toContain("<loc>https://fabio.sh/fr/social</loc>");
+    // Translated pages keep their language versions.
+    expect(xml).toContain("<loc>https://fabio.sh/fr/about</loc>");
+  });
+
   it("keeps the English-only design previews out of the index, in every locale", async () => {
     for (const path of ["/mediakit/designs/cards", "/it/mediakit/designs/cards/", "/en-x-leet/mediakit/designs/contact/"]) {
       const html = await (await anon.get(path)).text();
