@@ -31,6 +31,8 @@ npm run seed      # one-shot: populate projects table from seed data
 
 All scripts read `DATABASE_PATH` env var and fall back to `db/fabio.db`.
 
+The production image ships without npm (see the Dockerfile), so in a container terminal run the scripts with node directly: `node src/lib/backup.js`, `node src/lib/seed.js`, `node src/lib/reset-admin.js`, `node src/lib/migrate.js status`.
+
 ### Backup
 
 Creates a timestamped snapshot in `backups/` using SQLite's `VACUUM INTO` — consistent even under active writes.
