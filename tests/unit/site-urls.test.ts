@@ -5,6 +5,7 @@ import {
   pageUrls,
   projectPageUrls,
   sitemapUrls,
+  SINGLE_LANGUAGE_PAGES,
   splitLocalePath,
 } from "../../src/lib/site-urls";
 
@@ -51,5 +52,24 @@ describe("site urls", () => {
     expect(sitemap).toContain("https://fabio.sh/projects");
     expect(sitemap.some((u) => u.includes("en-x-") || u.includes("/cv"))).toBe(false);
     for (const u of projectPageUrls()) expect(sitemap).toContain(u);
+  });
+
+  it("points every copy of a single-language page at the one unprefixed URL, without hreflang", () => {
+    for (const path of ["/it/courses", "/en/mediakit/", "/fr/social", "/en-x-cowboy/courses", "/courses"]) {
+      const urls = pageUrls(path);
+      const page = splitLocalePath(path).page;
+      expect(urls.canonical, path).toBe(`https://fabio.sh/${page}`);
+      expect(urls.alternates, path).toEqual([]);
+    }
+  });
+
+  it("lists single-language pages once in the sitemap, translated pages once per language", () => {
+    const sitemap = sitemapUrls();
+    for (const page of SINGLE_LANGUAGE_PAGES) {
+      expect(sitemap.filter((u) => u.endsWith(`/${page}`))).toEqual([`https://fabio.sh/${page}`]);
+    }
+    expect(sitemap.filter((u) => u.endsWith("/about"))).toHaveLength(INDEXABLE_LOCALES.length);
+    // 4 translated pages x 14 languages + 3 single-language pages
+    expect(sitemap).toHaveLength(4 * INDEXABLE_LOCALES.length + SINGLE_LANGUAGE_PAGES.length);
   });
 });

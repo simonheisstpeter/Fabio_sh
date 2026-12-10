@@ -230,6 +230,39 @@ describe("routing and SEO", () => {
     expect(ld["@graph"][2]).toMatchObject({ "@type": "ProfilePage", url: "https://fabio.sh/en/about" });
   });
 
+  it("single-language pages (courses, mediakit, social) have one canonical and are listed once", async () => {
+    for (const [path, canonical] of [
+      ["/it/courses", "https://fabio.sh/courses"],
+      ["/en/mediakit/", "https://fabio.sh/mediakit"],
+      ["/fr/social", "https://fabio.sh/social"],
+    ]) {
+      const html = await (await anon.get(path)).text();
+      expect(html.match(/<link rel="canonical" href="([^"]+)"/)?.[1], path).toBe(canonical);
+      expect(html, path).not.toContain("hreflang=");
+      expect(html, path).not.toContain('name="robots"');
+    }
+    const xml = await (await anon.get("/sitemap.xml")).text();
+    expect(xml).toContain("<loc>https://fabio.sh/courses</loc>");
+    expect(xml).not.toContain("<loc>https://fabio.sh/en/courses</loc>");
+    expect(xml).not.toContain("<loc>https://fabio.sh/fr/social</loc>");
+    // Translated pages keep their language versions.
+    expect(xml).toContain("<loc>https://fabio.sh/fr/about</loc>");
+  });
+
+  it("keeps the English-only design previews out of the index, in every locale", async () => {
+    for (const path of ["/mediakit/designs/cards", "/it/mediakit/designs/cards/", "/en-x-leet/mediakit/designs/contact/"]) {
+      const html = await (await anon.get(path)).text();
+      expect(html, path).toContain('<meta name="robots" content="noindex, follow">');
+      expect(html, path).not.toContain("hreflang=");
+    }
+    // Regular pages stay indexable.
+    expect(await (await anon.get("/it/courses")).text()).not.toContain('name="robots"');
+    // The mediakit links to the single unprefixed preview URL from every language.
+    const kit = await (await anon.get("/fr/mediakit")).text();
+    expect(kit).toContain('href="/mediakit/designs/cards"');
+    expect(kit).not.toContain('href="/fr/mediakit/designs/');
+  });
+
   it("gives every indexable page a descriptive title, not just the domain", async () => {
     for (const path of ["/", "/en", "/courses", "/projects", "/about"]) {
       const title = (await (await anon.get(path)).text()).match(/<title>([^<]*)<\/title>/)?.[1] ?? "";

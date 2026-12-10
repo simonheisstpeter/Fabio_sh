@@ -17,12 +17,15 @@ interface Props {
     title?: string;
     description?: string;
     ogImage?: string;
+    /** Preview/experiment pages: keep them out of search results. */
+    noindex?: boolean;
 }
 
 const {
     title = "fabio.sh",
     description = "Fabio Gschweidl – digital media & IT",
     ogImage = "/meta_pic.png",
+    noindex = false,
 }: Props = Astro.props;
 
 const locale = Astro.currentLocale ?? "de";
@@ -110,6 +113,7 @@ import plex400 from "../assets/fonts/plex-mono/ibm-plex-mono-latin-400-normal.wo
         <title>{title}</title>
         <meta name="description" content={description} />
         <link rel="canonical" href={canonicalUrl} />
+        {noindex && <meta name="robots" content="noindex, follow" />}
 
         <!-- Favicons -->
         <!-- v9: the mosaic sphere (same tiles as src/lib/mosaic.ts, n=17 seed=9) -->
@@ -155,7 +159,7 @@ import plex400 from "../assets/fonts/plex-mono/ibm-plex-mono-latin-400-normal.wo
 
         <!-- Hreflang for SEO — the en-x-* novelty variants are left out on
              purpose, same as in sitemap.xml. -->
-        {alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
+        {!noindex && alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.href} />)}
 
         <ClientRouter />
 

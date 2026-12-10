@@ -25,6 +25,26 @@ export const INDEXABLE_LOCALES: string[] = LOCALES.filter((l) => !l.startsWith("
  */
 export const SITEMAP_PAGES = ["", "about", "contact", "projects", "social", "courses", "mediakit"];
 
+/**
+ * Pages whose main content is the same in every language (only the menu and
+ * a heading are translated): the course list is English, the mediakit is
+ * mostly English, and the social feed is the same Bluesky posts everywhere.
+ * Google treated their 14 language copies as duplicates and picked its own
+ * canonical, so all copies now point at the one unprefixed URL, carry no
+ * hreflang, and only that URL is in the sitemap. Visitors still get them in
+ * their language.
+ */
+export const SINGLE_LANGUAGE_PAGES = ["courses", "mediakit", "social"];
+
+export function isSingleLanguage(page: string): boolean {
+  return SINGLE_LANGUAGE_PAGES.includes(page);
+}
+
+/** The locales a page is listed under: one for single-language pages. */
+export function indexedLocales(page: string): string[] {
+  return isSingleLanguage(page) ? [DEFAULT_LOCALE] : INDEXABLE_LOCALES;
+}
+
 /** Absolute URL of `page` ("" for home, or "projects", "docs/x"…) in `locale`. */
 export function localeUrl(locale: string, page: string): string {
   const prefix = locale === DEFAULT_LOCALE ? "" : `/${locale}`;
@@ -53,6 +73,7 @@ export type PageUrls = {
 /** Canonical URL and language alternates for a request path. */
 export function pageUrls(pathname: string): PageUrls {
   const { locale, page } = splitLocalePath(pathname);
+  if (isSingleLanguage(page)) return { canonical: localeUrl(DEFAULT_LOCALE, page), alternates: [] };
   return {
     canonical: localeUrl(canonicalLocale(locale), page),
     alternates: [
@@ -64,7 +85,9 @@ export function pageUrls(pathname: string): PageUrls {
 
 /** Every URL in the sitemap, in sitemap order. */
 export function sitemapUrls(): string[] {
-  return INDEXABLE_LOCALES.flatMap((locale) => SITEMAP_PAGES.map((page) => localeUrl(locale, page)));
+  return INDEXABLE_LOCALES.flatMap((locale) =>
+    SITEMAP_PAGES.filter((page) => indexedLocales(page).includes(locale)).map((page) => localeUrl(locale, page)),
+  );
 }
 
 /** Home and /projects in every indexable language: what a project edit changes. */

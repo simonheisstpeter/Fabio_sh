@@ -1,5 +1,4 @@
 ---
-import { getRelativeLocaleUrl } from 'astro:i18n';
 import Layout from '../layouts/default.astro';
 import MosaicSphere from '../components/MosaicSphere.astro';
 import MosaicHead from '../components/MosaicHead.astro';
@@ -9,8 +8,9 @@ const locale = Astro.currentLocale ?? 'de';
 const t = getTranslations(locale);
 
 // Live design experiments (English-only preview pages under /mediakit/designs)
-const designsUrl = getRelativeLocaleUrl(locale, '/mediakit/designs/cards');
-const designsContactUrl = getRelativeLocaleUrl(locale, '/mediakit/designs/contact');
+// English only, so always the unprefixed URL: one address per preview, not 23.
+const designsUrl = '/mediakit/designs/cards';
+const designsContactUrl = '/mediakit/designs/contact';
 
 // Keep in sync with the v9 "Mono Index" tokens in src/styles/site-mono.css.
 const colors = [
