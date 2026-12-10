@@ -1,5 +1,5 @@
 # ── Build stage ─────────────────────────────────
-FROM node:26.13.0-alpine AS builder
+FROM node:26.15.0-alpine AS builder
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci --no-fund
@@ -7,7 +7,7 @@ COPY . .
 RUN npm run build && npm prune --omit=dev
 
 # ── Runtime stage ───────────────────────────────
-FROM node:26.13.0-alpine AS runner
+FROM node:26.15.0-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 
@@ -21,13 +21,20 @@ COPY --from=builder /app/src/lib/backup.js ./src/lib/backup.js
 COPY --from=builder /app/src/lib/reset-admin.js ./src/lib/reset-admin.js
 
 # Migration CLI. The entrypoint runs `migrate.js up` before the server starts;
-# these copies also let `npm run migrate:status` work in a shell.
+# these copies also let `node src/lib/migrate.js status` work in a shell.
 COPY --from=builder /app/src/lib/migrate.js ./src/lib/migrate.js
 COPY --from=builder /app/src/lib/migrate-runner.js ./src/lib/migrate-runner.js
 COPY --from=builder /app/src/lib/migrations.js ./src/lib/migrations.js
 
 # su-exec lets the entrypoint chown the mounted volume, then drop root.
-RUN apk upgrade --no-cache && apk add --no-cache su-exec && mkdir -p /app/db
+# The server and the scripts above run with plain `node`, so the package
+# managers bundled in the base image (npm, npx, corepack, yarn) are removed:
+# they are never used at runtime, and their own dependencies (tar, glob,
+# minimatch, …) are what image scanners flag.
+RUN apk upgrade --no-cache && apk add --no-cache su-exec && mkdir -p /app/db \
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+           /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+           /opt/yarn-* /usr/local/bin/yarn /usr/local/bin/yarnpkg
 COPY docker-entrypoint.sh ./docker-entrypoint.sh
 RUN chmod +x docker-entrypoint.sh
 
